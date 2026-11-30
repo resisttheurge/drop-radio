@@ -10,18 +10,27 @@
       "@drop-radio/server"
     ],
     "targets": {
+      "compose:up": {
+        "executor": "nx:noop",
+        "cache": false,
+        "dependsOn": [
+          "^compose:up"
+        ]
+      },
+      "compose:down": {
+        "executor": "nx:noop",
+        "cache": false,
+        "dependsOn": [
+          "^compose:down"
+        ]
+      },
       "e2e": {
-        "executor": "@nx/jest:jest",
-        "outputs": [
-          "{projectRoot}/test-output/jest/coverage"
+        "dependsOn": [
+          "compose:up"
         ],
         "options": {
-          "jestConfig": "apps/server-e2e/jest.config.ts",
           "passWithNoTests": true
-        },
-        "dependsOn": [
-          "@drop-radio/server:docker-run"
-        ]
+        }
       }
     }
   }

@@ -8,6 +8,30 @@
     ],
     "implicitDependencies": [
       "@drop-radio/ui"
-    ]
+    ],
+    "targets": {
+      "compose:up": {
+        "executor": "nx:noop",
+        "cache": false,
+        "dependsOn": [
+          "^compose:up"
+        ]
+      },
+      "compose:down": {
+        "executor": "nx:noop",
+        "cache": false,
+        "dependsOn": [
+          "^compose:down"
+        ]
+      },
+      "e2e": {
+        "dependsOn": [
+          "compose:up"
+        ]
+      }
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:"
   }
 }

@@ -17,7 +17,7 @@ jobs:
   nx-build-docker-push:
     strategy:
       matrix:
-        app: [server]
+        app: [server, ui]
     uses: ./.github/workflows/docker-build-push.yml
     with:
       app: ${{ matrix.app }}
@@ -28,7 +28,7 @@ jobs:
     needs: nx-build-docker-push
     strategy:
       matrix:
-        app: [server]
+        app: [server, ui]
     uses: ./.github/workflows/gcp-run-deploy.yml
     with:
       image: drop-radio-${{ matrix.app }}:${{ github.ref_name }}

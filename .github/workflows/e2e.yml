@@ -1,0 +1,64 @@
+name: E2E
+
+on:
+  pull_request:
+    branches:
+      - main
+      - development
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  test-affected:
+    name: Test Affected Modules
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Checkout Repository 
+        uses: actions/checkout@v6
+        with:
+          filter: tree:0
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2 
+        
+      - name: Check Playwright Version
+        id: playwright-version
+        run: echo "PLAYWRIGHT_VERSION=$(bun info playwright version)" >> "$GITHUB_OUTPUT"
+      
+      - name: Restore Cached Playwright Binaries
+        uses: actions/cache/restore@v5
+        id: playwright-cache-restore
+        with:
+          path: |
+            ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.PLAYWRIGHT_VERSION }}
+
+      - name: Install Dependencies with Bun
+        run: bun install
+
+      - name: Install Playwright Binaries
+        run: bunx playwright install
+        if: steps.playwright-cache-restore.outputs.cache-hit != 'true'
+
+      - name: Save Playwright Binaries to Cache
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache-restore.outputs.cache-primary-key }}
+
+      - name: Install Playwright Dependencies
+        run: bunx playwright install-deps
+        
+      - name: Set SHAs for `nx-affected`
+        uses: nrwl/nx-set-shas@v4
+
+      - name: Run E2E Tests
+        run: bunx nx affected -t e2e -c=ci
+        
+      - name: Clean E2E Environment
+        run: bunx nx affected -t compose:down -c=ci

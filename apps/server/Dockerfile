@@ -1,4 +1,4 @@
-FROM docker.io/node:lts-alpine
+FROM docker.io/node:26-alpine
 LABEL org.opencontainers.image.source="https://github.com/resisttheurge/drop-radio"
 LABEL org.opencontainers.image.description="Drop Radio Server Docker Image"
 
@@ -14,8 +14,8 @@ RUN mkdir input \
 
 COPY dist/main.js .
 
-ENV HOST="0.0.0.0" 
-ENV PORT=80 
+ENV SERVER_HOST="0.0.0.0" 
+ENV SERVER_PORT=80 
 ENV NODE_ENV="production"
 ENV FILE_EXTENSION=mp3
 ENV INPUT_DIRECTORY=/app/input 
