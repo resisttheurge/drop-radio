@@ -3,7 +3,7 @@ import { nxE2EPreset } from '@nx/playwright/preset'
 import { defineConfig, devices } from '@playwright/test'
 
 // For CI, you may want to set BASE_URL to the deployed application.
-const baseURL = process.env['BASE_URL'] || 'http://localhost:8080'
+const baseURL = process.env['UI_URL'] || 'http://localhost:8080'
 
 /**
  * Read environment variables from file.
@@ -25,7 +25,7 @@ export default defineConfig({
   /* Run your local dev server before starting the tests */
   webServer: {
     command: 'bunx nx serve ui',
-    url: 'http://localhost:8080',
+    url: baseURL,
     reuseExistingServer: true,
     cwd: workspaceRoot,
   },
