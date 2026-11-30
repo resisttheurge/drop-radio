@@ -30,7 +30,7 @@ jobs:
       - run: bun install
 
       - name: Build the ${{ inputs.app }} application
-        run: bunx nx build ${{ inputs.app }}
+        run: bunx nx build ${{ inputs.app }} -c=${{ github.ref_name == 'main' && 'prod' || 'test' }}
 
       - name: Generate docker metadata
         id: meta

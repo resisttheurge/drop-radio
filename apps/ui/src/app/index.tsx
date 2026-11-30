@@ -1,20 +1,30 @@
-import { SafeAreaView } from 'react-native'
-
+import Constants from 'expo-constants'
+import { useMemo } from 'react'
+import { SafeAreaView, useColorScheme } from 'react-native'
 import invariant from 'tiny-invariant'
 import StreamPlayer from '../components/StreamPlayer'
 
-invariant(
-  process.env.EXPO_PUBLIC_STREAM_URL,
-  'Environment variable EXPO_PUBLIC_PUBLIC_STREAM_URL is not set'
-)
-const streamUrl = `${process.env.EXPO_PUBLIC_STREAM_URL}/stream/live.m3u8`
+const SERVER_URL = Constants.expoConfig?.extra?.SERVER_URL
+invariant(SERVER_URL, 'Environment variable SERVER_URL is not set')
+const streamUrl = `${SERVER_URL}/stream/live.m3u8`
 
 export const App = () => {
+  const colorScheme = useColorScheme()
+  const style = useMemo(
+    () => ({
+      backgroundColor: colorScheme === 'dark' ? '#070707' : '#d4d4d4',
+    }),
+    [colorScheme]
+  )
+
   return (
     <SafeAreaView
-      style={{
-        flex: 1,
-      }}
+      style={[
+        {
+          flex: 1,
+        },
+        style,
+      ]}
     >
       <StreamPlayer streamUrl={streamUrl} />
     </SafeAreaView>

@@ -20,9 +20,6 @@
         "options": {
           "platform": "web",
           "clear": false
-        },
-        "configurations": {
-          "test": {}
         }
       },
       "start": {
@@ -32,7 +29,7 @@
           "^build"
         ],
         "options": {
-          "port": 8080,
+          "port": "$UI_PORT",
           "clear": false
         },
         "continuous": true
@@ -43,7 +40,7 @@
           "^build"
         ],
         "options": {
-          "port": 8080,
+          "port": "$UI_PORT",
           "clear": false
         },
         "continuous": true
@@ -61,24 +58,47 @@
       "docker:run": {
         "options": {
           "rm": "true",
-          "publish": "8080:80"
+          "publish": "$UI_PORT:80"
         },
         "continuous": true,
         "dependsOn": [
           "docker:build",
           "@drop-radio/server:docker:run"
         ]
+      },
+      "compose:up": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "docker compose -f {projectRoot}/compose.yml up --build --force-recreate -d"
+        },
+        "dependsOn": [
+          "build",
+          "@drop-radio/server:compose:up"
+        ]
+      },
+      "compose:down": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "docker compose -f {projectRoot}/compose.yml down -v"
+        },
+        "dependsOn": [
+          "@drop-radio/server:compose:down"
+        ]
       }
     }
   },
   "dependencies": {
-    "@expo/vector-icons": "^15.0.2",
-    "expo-audio": "~56.0.13",
-    "expo-router": "~56.2.22",
-    "expo-splash-screen": "~56.0.16",
-    "expo-video": "~56.1.4"
+    "@expo/vector-icons": "catalog:",
+    "expo-audio": "catalog:",
+    "expo-constants": "catalog:",
+    "expo-router": "catalog:",
+    "expo-splash-screen": "catalog:",
+    "expo-video": "catalog:"
   },
   "devDependencies": {
-    "jest-expo": "^56.0.0"
+    "expo-atlas": "^0.4.0",
+    "jest-expo": "catalog:"
   }
 }

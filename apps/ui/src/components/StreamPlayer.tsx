@@ -25,12 +25,12 @@ export enum StreamPlayerState {
 }
 
 export interface StreamPlayerProps {
-  streamUrl?: string
+  streamUrl: string
 }
 
 export function StreamPlayer({
-  streamUrl = 'https://server.drop-radio.info/stream/live.m3u8',
-}: StreamPlayerProps = {}) {
+  streamUrl,
+}: StreamPlayerProps) {
   const colorScheme = useColorScheme()
   const icon = useMemo(
     () =>

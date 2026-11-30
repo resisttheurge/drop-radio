@@ -17,35 +17,20 @@ jobs:
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
-      - name: Setup FFmpeg
-        uses: AnimMouse/setup-ffmpeg@v1
-        with:
-          version: 6.6
-
-      - uses: actions/checkout@v6
+      - name: Checkout Repository 
+        uses: actions/checkout@v6
         with:
           filter: tree:0
           fetch-depth: 0
+          
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2 
 
-      # Cache node_modules
-      - uses: oven-sh/setup-bun@v2 
-      - run: bun install
+      - name: Install Dependencies with Bun
+        run: bun install
+
+      - name: Set SHAs for `nx-affected`
+        uses: nrwl/nx-set-shas@v4
         
-      - name: Get installed Playwright version
-        id: playwright-version
-        run: echo "PLAYWRIGHT_VERSION=$(bun info playwright version)" >> "$GITHUB_OUTPUT"
-      
-      - name: Cache playwright binaries
-        uses: actions/cache@v5
-        id: playwright-cache
-        with:
-          path: |
-            ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.PLAYWRIGHT_VERSION }}
-
-      
-      - run: bunx playwright install
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-      - run: bunx playwright install-deps
-      - uses: nrwl/nx-set-shas@v4
-      - run: bun run ci
+      - name: Run CI Checks
+        run: bunx nx affected -t lint test build -c=ci

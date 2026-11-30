@@ -1,0 +1,14 @@
+name: "server"
+services:
+  server:
+    build: .
+    ports:
+      - "${SERVER_PORT}:80"
+    volumes:
+      - ../../${INPUT_DIRECTORY}:/app/input
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://${SERVER_HOST}:${SERVER_PORT}/progress"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

@@ -1,19 +1,11 @@
 import { ScrollViewStyleReset } from 'expo-router/html'
-import { useMemo, type PropsWithChildren } from 'react'
-import { useColorScheme } from 'react-native'
+import { type PropsWithChildren } from 'react'
 
 // This file is web-only and used to configure the root HTML for every
 // web page during static rendering.
 // The contents of this function only run in Node.js environments and
 // do not have access to the DOM or browser APIs.
 export default function Root({ children }: PropsWithChildren) {
-  const colorScheme = useColorScheme()
-  const style = useMemo(
-    () => ({
-      backgroundColor: colorScheme === 'dark' ? '#070707' : '#d4d4d4',
-    }),
-    [colorScheme]
-  )
   return (
     <html lang="en">
       <head>
@@ -38,7 +30,7 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
-      <body style={style}>{children}</body>
+      <body>{children}</body>
     </html>
   )
 }

@@ -1,8 +1,13 @@
 #!/bin/sh
-# Usage: copy_to_volume SRC_PATH DEST_VOLUME_NAME [DEST_PATH]
+# Usage: copy_to_volume SRC_PATH DEST_VOLUME_NAME
 copy_to_volume() {
   SRC_PATH=$1
   DEST_VOLUME_NAME=$2
+  # remove existing volume
+  if [ docker volume exists "${DEST_VOLUME_NAME}" ] ; then
+    docker volume rm "${DEST_VOLUME_NAME}"
+  fi
+  docker volume create "${DEST_VOLUME_NAME}"
   # create smallest Docker image possible
   echo 'FROM scratch\nLABEL empty=""' | docker build -t empty -
   # create temporary container to be able to mount volume
@@ -20,4 +25,4 @@ copy_to_volume() {
   docker rm "${CONTAINER_ID}"
 }
 
-copy_to_volume $1 $2 ${3:-}
+copy_to_volume $1 $2

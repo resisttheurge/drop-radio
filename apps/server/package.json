@@ -12,7 +12,7 @@
         "outputs": [
           "{options.outputPath}"
         ],
-        "defaultConfiguration": "production",
+        "defaultConfiguration": "prod",
         "options": {
           "platform": "node",
           "outputPath": "apps/server/dist",
@@ -32,8 +32,7 @@
           }
         },
         "configurations": {
-          "development": {},
-          "production": {
+          "prod": {
             "bundle": true,
             "thirdParty": true,
             "esbuildOptions": {
@@ -48,7 +47,6 @@
       "serve": {
         "continuous": true,
         "executor": "@nx/js:node",
-        "defaultConfiguration": "development",
         "dependsOn": [
           "^build"
         ],
@@ -57,11 +55,8 @@
           "runBuildTargetDependencies": false
         },
         "configurations": {
-          "development": {
-            "buildTarget": "@drop-radio/server:build:development"
-          },
-          "production": {
-            "buildTarget": "@drop-radio/server:build:production"
+          "prod": {
+            "buildTarget": "@drop-radio/server:build:prod"
           }
         }
       },
@@ -76,7 +71,8 @@
         ]
       },
       "docker:volume": {
-        "command": "{projectRoot}/copy-to-volume ${INPUT_DIRECTORY} drop-audio"
+        "command": "{projectRoot}/copy-to-volume ${INPUT_DIRECTORY} ${SERVER_VOLUME}",
+        "cache": false
       },
       "docker:run": {
         "continuous": true,
@@ -85,8 +81,25 @@
           "docker:build"
         ],
         "options": {
-          "publish": "8081:80",
-          "volume": "drop-audio:/app/input"
+          "publish": "${SERVER_PORT}:80",
+          "volume": "${SERVER_VOLUME}:/app/input"
+        }
+      },
+      "compose:up": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "docker compose -f {projectRoot}/compose.yml up --build --force-recreate -d"
+        },
+        "dependsOn": [
+          "build"
+        ]
+      },
+      "compose:down": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "docker compose -f {projectRoot}/compose.yml down -v"
         }
       }
     }

@@ -10,15 +10,28 @@
       "@drop-radio/server"
     ],
     "targets": {
+      "compose:up": {
+        "executor": "nx:noop",
+        "cache": false,
+        "dependsOn": [
+          "^compose:up"
+        ]
+      },
+      "compose:down": {
+        "executor": "nx:noop",
+        "cache": false,
+        "dependsOn": [
+          "^compose:down"
+        ]
+      },
       "e2e": {
         "dependsOn": [
-          "@drop-radio/server:serve"
+          "compose:up"
         ],
         "options": {
           "passWithNoTests": true
         }
       }
-    },
-    "// targets": "to see all targets run: nx show project @drop-radio/server-e2e --web"
+    }
   }
 }
