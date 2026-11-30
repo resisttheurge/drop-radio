@@ -20,6 +20,11 @@
         "options": {
           "platform": "web",
           "clear": false
+        },
+        "configurations": {
+          "test": {},
+          "prod": {},
+          "ci": {}
         }
       },
       "start": {
