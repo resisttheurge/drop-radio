@@ -1,20 +1,20 @@
 import child_process, { ChildProcess } from 'node:child_process'
 
+import { fc, it } from '@fast-check/jest'
 import { Arbitrary } from 'fast-check'
-import { it, fc } from '@fast-check/jest'
 import { Mock, mock } from 'ts-jest-mocker'
 
+import { Readable } from 'node:stream'
+import { Observable } from 'rxjs'
+import { TestScheduler } from 'rxjs/testing'
 import { hlsStream, HLSStreamArgs, toHLSStreamArgs } from './hlsStream'
+import { HLSStreamError } from './FfmpegError'
 import {
   HLS_STREAM_DEFAULTS,
   HLSStreamFormat,
   HLSStreamOptions,
 } from './HLSStreamOptions'
-import { HLSStreamProgress } from './HLSStreamProgress'
-import { Readable } from 'node:stream'
-import { TestScheduler } from 'rxjs/testing'
-import { Observable } from 'rxjs'
-import { HLSStreamError } from './HLSStreamError'
+import { FfmpegProgress } from './HLSStreamProgress'
 
 jest.mock('node:child_process')
 
@@ -726,7 +726,7 @@ function arbHLSStreamProgress({
   out_time = fc.string(),
   speed = fc.string(),
   progress = fc.constantFrom('continue', 'end'),
-}: ArbitraryConstraints<HLSStreamProgress> = {}): Arbitrary<HLSStreamProgress> {
+}: ArbitraryConstraints<FfmpegProgress> = {}): Arbitrary<FfmpegProgress> {
   return fc.record({
     bitrate,
     total_size,
@@ -738,7 +738,7 @@ function arbHLSStreamProgress({
   })
 }
 
-function hlsStreamProgressToBuffer(progress: HLSStreamProgress): Buffer {
+function hlsStreamProgressToBuffer(progress: FfmpegProgress): Buffer {
   return Buffer.from(
     Object.entries(progress)
       .map(([key, value]) => `${key}=${value}`)

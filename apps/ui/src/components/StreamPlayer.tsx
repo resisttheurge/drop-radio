@@ -25,12 +25,10 @@ export enum StreamPlayerState {
 }
 
 export interface StreamPlayerProps {
-  streamUrl: string
+  streamUrl: URL
 }
 
-export function StreamPlayer({
-  streamUrl,
-}: StreamPlayerProps) {
+export function StreamPlayer({ streamUrl }: StreamPlayerProps) {
   const colorScheme = useColorScheme()
   const icon = useMemo(
     () =>
@@ -41,7 +39,7 @@ export function StreamPlayer({
   )
   const [trackPlayerState, setTrackPlayerState] = useState(State.None)
   const { initialized } = useTrackPlayer({
-    url: streamUrl,
+    url: streamUrl.href,
   })
 
   useTrackPlayerEvents([Event.PlaybackState], (event) =>

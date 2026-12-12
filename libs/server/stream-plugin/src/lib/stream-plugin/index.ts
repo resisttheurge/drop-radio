@@ -1,23 +1,22 @@
 import path from 'node:path'
 
-import staticPlugin from '@fastify/static'
 import { FastifyPluginAsync } from 'fastify'
 import fp from 'fastify-plugin'
 import {
   filter,
   firstValueFrom,
+  repeat,
   Subject,
   Subscription,
   throttleTime,
   timer,
 } from 'rxjs'
 
-import { hlsStream } from '@drop-radio/ffmpeg'
+import { publishRtmp } from '@drop-radio/ffmpeg'
 
 import startInstantPlugin from '../start-instant-plugin'
 import { cleanupStreamFiles } from './cleanupStreamFiles'
 import { convertPlaylistProgress } from './convertPlaylistProgress'
-import { createMetaPlaylistFile } from './createMetaPlaylistFile'
 import { Playlist } from './Playlist'
 import { Progress } from './Progress'
 import { readPlaylistFromDirectory } from './readPlaylistFromDir'
@@ -30,16 +29,16 @@ declare module 'fastify' {
 }
 
 export interface StreamOptions {
-  readonly fileExtension: string
   readonly inputDirectory: string
-  readonly outputDirectory: string
+  readonly rtmpUrl: URL
+  readonly outputDirectory?: string
   readonly start?: string
 }
 
 export interface StreamDecorations {
   readonly inputDirectory: string
   readonly outputDirectory: string
-  readonly metaPlaylistFile: string
+  readonly rtmpUrl: URL
   readonly playlistFile: string
   readonly playlist: Playlist
   readonly progress: Subject<Progress>
@@ -49,14 +48,12 @@ export interface StreamDecorations {
 
 const streamPlugin: FastifyPluginAsync<StreamOptions> = async (
   fastify,
-  { fileExtension, inputDirectory, outputDirectory, start }
+  { inputDirectory, rtmpUrl, start, outputDirectory = inputDirectory }
 ) => {
   const absInDir = path.resolve(inputDirectory)
   const absOutDir = path.resolve(outputDirectory)
   const absPlaylistFile = path.resolve(absOutDir, 'playlist.txt')
-  const absMetaPlaylistFile = path.resolve(absOutDir, 'meta-playlist.txt')
-
-  const playlist = await readPlaylistFromDirectory(absInDir, fileExtension)
+  const playlist = await readPlaylistFromDirectory(absInDir, fastify)
 
   fastify.register(startInstantPlugin, { start })
 
@@ -64,7 +61,7 @@ const streamPlugin: FastifyPluginAsync<StreamOptions> = async (
     playlist,
     inputDirectory: absInDir,
     outputDirectory: absOutDir,
-    metaPlaylistFile: absMetaPlaylistFile,
+    rtmpUrl,
     playlistFile: absPlaylistFile,
     progress: new Subject<Progress>(),
     playhead() {
@@ -105,17 +102,10 @@ const streamPlugin: FastifyPluginAsync<StreamOptions> = async (
   })
 
   await cleanupStreamFiles(fastify.stream.outputDirectory)
-  await createMetaPlaylistFile(absMetaPlaylistFile, absPlaylistFile)
 
-  fastify.get('/progress', async (request, reply) => {
+  fastify.get('/progress', async (_, reply) => {
     const progress = await firstValueFrom(fastify.stream.progress)
     reply.send(progress)
-  })
-
-  fastify.register(staticPlugin, {
-    root: fastify.stream.outputDirectory,
-    prefix: '/stream/',
-    logLevel: 'warn',
   })
 
   fastify.addHook('onReady', async () => {
@@ -137,22 +127,12 @@ const streamPlugin: FastifyPluginAsync<StreamOptions> = async (
       })
     }
 
-    fastify.stream.subscription = hlsStream(
-      fastify.stream.metaPlaylistFile,
-      fastify.stream.outputDirectory,
-      {
-        concat: true,
-        loopCount: -1,
-        segmentDuration: 1,
-        segmentCount: 12,
-        formats: [
-          { name: 'high', bitrate: '640k', sampleRate: '48k' },
-          { name: 'low', bitrate: '32k', sampleRate: '12k' },
-        ],
-        masterPlaylistName: 'live',
-      }
+    fastify.stream.subscription = publishRtmp(
+      fastify.stream.playlistFile,
+      fastify.stream.rtmpUrl
     )
       .pipe(
+        repeat(),
         throttleTime(1000),
         filter(({ out_time_us }) => out_time_us !== 'N/A'),
         convertPlaylistProgress(fastify.stream.playlist, seekTime)

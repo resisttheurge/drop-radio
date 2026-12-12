@@ -1,8 +1,10 @@
+export * from './FfmpegError'
+export { type FfmpegProgress } from './FfmpegProgress'
 export { hlsStream } from './hlsStream'
-export * from './HLSStreamError'
 export {
+  HLS_STREAM_DEFAULTS,
   type HLSStreamFormat,
   type HLSStreamOptions,
-  HLS_STREAM_DEFAULTS,
 } from './HLSStreamOptions'
-export { type HLSStreamProgress } from './HLSStreamProgress'
+
+export { publishRtmp } from './publishRtmp'

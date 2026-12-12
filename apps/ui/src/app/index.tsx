@@ -6,7 +6,7 @@ import StreamPlayer from '../components/StreamPlayer'
 
 const SERVER_URL = Constants.expoConfig?.extra?.SERVER_URL
 invariant(SERVER_URL, 'Environment variable SERVER_URL is not set')
-const streamUrl = `${SERVER_URL}/stream/live.m3u8`
+const streamUrl = new URL('./live/index.m3u8', SERVER_URL + '/')
 
 export const App = () => {
   const colorScheme = useColorScheme()

@@ -1,15 +1,15 @@
 import { spawn } from 'node:child_process'
 import { Observable } from 'rxjs'
 
-import { HLSStreamError } from './HLSStreamError'
+import { FfmpegError } from './FfmpegError'
+import { FfmpegProgress, parseFfmpegProgress } from './FfmpegProgress'
 import { HLS_STREAM_DEFAULTS, HLSStreamOptions } from './HLSStreamOptions'
-import { HLSStreamProgress, parseHLSStreamProgress } from './HLSStreamProgress'
 
 /**
  * Creates an observable that generates HLS playlist and segment files from a
  * given input file in real-time using `ffmpeg`. The generated files will be
  * placed in the specified output directory, and the observable will emit
- * {@link HLSStreamProgress} objects that report on the progress of the
+ * {@link FfmpegProgress} objects that report on the progress of the
  * streaming process.
  *
  * The returned observable will not create the underlying `ffmpeg` process until
@@ -50,12 +50,12 @@ import { HLSStreamProgress, parseHLSStreamProgress } from './HLSStreamProgress'
  *
  * @returns
  * A cold [rxjs](https://rxjs.dev) Observable which emits
- * {@link HLSStreamProgress} events as parsed from `ffmpeg`'s output. Because
+ * {@link FfmpegProgress} events as parsed from `ffmpeg`'s output. Because
  * the observable is cold, it will not start the underlying `ffmpeg` process
  * until it is subscribed to. Its unsubscribe process checks if the underlying
  * process is still running, and if so, it sends a `SIGKILL` signal to the
  * process to terminate it. It will complete when the underlying process exits
- * with a `0` code, and errors with an {@link HLSStreamError} if the process
+ * with a `0` code, and errors with an {@link FfmpegError} if the process
  * fails to start, exits with a non-zero code, or fails to parse a progress
  * update from the process output
  *
@@ -66,9 +66,9 @@ export function hlsStream(
   inputFile: string,
   workingDirectory?: string,
   options?: HLSStreamOptions
-): Observable<HLSStreamProgress> {
+): Observable<FfmpegProgress> {
   const args = toHLSStreamArgs(options)
-  return new Observable<HLSStreamProgress>((subscriber) => {
+  return new Observable<FfmpegProgress>((subscriber) => {
     // keep track of whether the ffmpeg process has closed so we can avoid
     // calling ffmpeg.kill() after the PID may have been re-assigned
     let processClosed = false
@@ -122,10 +122,10 @@ export function hlsStream(
     // and emit them to the subscriber as HLSStreamProgress objects
     ffmpeg.stdout.on('data', (data: Buffer) => {
       try {
-        subscriber.next(parseHLSStreamProgress(data.toString()))
+        subscriber.next(parseFfmpegProgress(data.toString()))
       } catch (error) {
         subscriber.error(
-          new HLSStreamError('Failed to parse ffmpeg output', {
+          new FfmpegError('Failed to parse ffmpeg output', {
             cause: error,
           })
         )
@@ -139,7 +139,7 @@ export function hlsStream(
       // if the process errors, it is completed and cannot be killed
       processClosed = true
       subscriber.error(
-        new HLSStreamError('ffmpeg child process failed', { cause: error })
+        new FfmpegError('ffmpeg child process failed', { cause: error })
       )
     })
 
@@ -153,7 +153,7 @@ export function hlsStream(
             break
           default: // any other code is a failure
             subscriber.error(
-              new HLSStreamError(`ffmpeg exited with code ${code}`, {
+              new FfmpegError(`ffmpeg exited with code ${code}`, {
                 cause: stderrBuffer.toString(),
               })
             )
@@ -161,10 +161,9 @@ export function hlsStream(
       } else {
         // code is null only if the process was terminated by a signal
         subscriber.error(
-          new HLSStreamError(
-            `ffmpeg process was terminated by signal ${signal}`,
-            { cause: signal }
-          )
+          new FfmpegError(`ffmpeg process was terminated by signal ${signal}`, {
+            cause: signal,
+          })
         )
       }
     })

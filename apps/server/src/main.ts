@@ -2,17 +2,19 @@ import { createGcpLoggingPinoConfig } from '@google-cloud/pino-logging-gcp-confi
 import Fastify, { FastifyLoggerOptions } from 'fastify'
 import pretty from 'pino-pretty'
 
-import { app } from './app/app'
+import { app } from './app/app.ts'
 
 // Google Cloud Run will set this environment variable for you, so
 // you can also use it to detect if you are running in Cloud Run
 const IS_GOOGLE_CLOUD_RUN = process.env.K_SERVICE !== undefined
 
 // You must listen on the port Cloud Run provides
-const port = process.env.SERVER_PORT ? Number(process.env.SERVER_PORT) : 8080
+const port = process.env.SERVER_PORT ? Number(process.env.SERVER_PORT) : 80
 
 // You must listen on all IPV4 addresses in Cloud Run
-const host = IS_GOOGLE_CLOUD_RUN ? '0.0.0.0' : process.env.SERVER_HOST ?? 'localhost'
+const host = IS_GOOGLE_CLOUD_RUN
+  ? '0.0.0.0'
+  : process.env.SERVER_HOST ?? 'localhost'
 
 const logger: FastifyLoggerOptions = IS_GOOGLE_CLOUD_RUN
   ? createGcpLoggingPinoConfig()

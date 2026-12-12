@@ -1,14 +1,24 @@
 name: "server"
+include:
+  - ../proxy/compose.yml
+  - ../relay/compose.yml
 services:
   server:
     build: .
+    container_name: bun
     ports:
-      - "${SERVER_PORT}:80"
+      - ${SERVER_PORT}:80
+    environment:
+      - RTMP_URL=rtmp://relay:1935/live
+      - SERVER_HOST=0.0.0.0
     volumes:
-      - ../../${INPUT_DIRECTORY}:/app/input
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost/progress"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
+      - ../../${INPUT_DIRECTORY}:/usr/app/share/drop-radio-server/
+    networks:
+      - proxy
+    depends_on:
+      - relay
+      - proxy
+    labels:
+      traefik.enable: true
+      traefik.http.routers.server.rule: Host(`server.localhost`)
+      traefik.http.routers.server.entrypoints: web

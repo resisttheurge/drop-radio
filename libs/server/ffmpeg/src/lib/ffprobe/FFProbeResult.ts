@@ -84,6 +84,55 @@ export interface FFProbeFormat {
   readonly probe_score: number
 }
 
+export interface FFPRobeDisposition {
+  default: 0 | 1
+  dub: 0 | 1
+  original: 0 | 1
+  comment: 0 | 1
+  lyrics: 0 | 1
+  karaoke: 0 | 1
+  forced: 0 | 1
+  hearing_impaired: 0 | 1
+  visual_impaired: 0 | 1
+  clean_effects: 0 | 1
+  attached_pic: 0 | 1
+  timed_thumbnails: 0 | 1
+  non_diegetic: 0 | 1
+  captions: 0 | 1
+  descriptions: 0 | 1
+  metadata: 0 | 1
+  dependent: 0 | 1
+  still_image: 0 | 1
+}
+
+export interface FFProbeStream {
+  index: 0
+  codec_name: string
+  codec_long_name: string
+  codec_type: 'audio' | 'video' | 'subtitle' | 'data' | 'attachment'
+  codec_tag_string: string
+  codec_tag: string
+  sample_fmt: string
+  sample_rate: string
+  channels: number
+  channel_layout: string
+  bits_per_sample: number
+  initial_padding: number
+  r_frame_rate: string
+  avg_frame_rate: string
+  time_base: string
+  start_pts: number
+  start_time: string
+  duration_ts: number
+  duration: string
+  bit_rate: string
+}
+
+export interface FFProbeErrorDetail {
+  readonly code: number
+  readonly string: string
+}
+
 /**
  * Represents the result of an `ffprobe` command.
  */
@@ -93,4 +142,18 @@ export interface FFProbeResult {
    * @see {@link FFProbeFormat}
    */
   readonly format?: FFProbeFormat
+
+  /**
+   * Stream information of the probed file
+   * @see {@link FFProbeStream}
+   */
+  readonly streams?: FFProbeStream[]
+
+  /**
+   * If an error occurred during an invocation of `ffprobe -show_error`, this field will
+   * contain an {@link FFProbeErrorDetail} object with information about the error.
+   * Otherwise, it will be `undefined`.
+   * @see {@link FFProbeErrorDetail}
+   */
+  readonly error?: FFProbeErrorDetail
 }

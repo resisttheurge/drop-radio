@@ -17,9 +17,9 @@
     ],
     "targets": {
       "build": {
+        "cache": true,
         "options": {
-          "platform": "web",
-          "clear": false
+          "platform": "web"
         },
         "configurations": {
           "test": {},
@@ -78,8 +78,7 @@
           "command": "docker compose -f {projectRoot}/compose.yml up --build --force-recreate -d"
         },
         "dependsOn": [
-          "build",
-          "@drop-radio/server:compose:up"
+          "build"
         ]
       },
       "compose:down": {
@@ -87,10 +86,7 @@
         "cache": false,
         "options": {
           "command": "docker compose -f {projectRoot}/compose.yml down -v"
-        },
-        "dependsOn": [
-          "@drop-radio/server:compose:down"
-        ]
+        }
       }
     }
   },
@@ -99,11 +95,12 @@
     "expo-audio": "catalog:",
     "expo-constants": "catalog:",
     "expo-router": "catalog:",
+    "expo-server": "catalog",
     "expo-splash-screen": "catalog:",
     "expo-video": "catalog:"
   },
   "devDependencies": {
-    "expo-atlas": "^0.4.0",
+    "expo-atlas": "catalog:",
     "jest-expo": "catalog:"
   }
 }

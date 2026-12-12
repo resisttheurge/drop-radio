@@ -1,0 +1,20 @@
+name: relay
+include:
+  - ../proxy/compose.yml
+services:
+  relay:
+    image: bluenviron/mediamtx:1
+    container_name: mediamtx
+    environment:
+      - MTX_RTSPTRANSPORTS=tcp
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml
+    depends_on:
+      - proxy
+    networks:
+      - proxy
+    labels:
+      traefik.enable: true
+      traefik.http.routers.relay.rule: Host(`server.localhost`) && PathPrefix ()
+      traefik.http.routers.relay.entrypoints: web
+      traefik.http.services.relay.loadbalancer.server.port: 8888

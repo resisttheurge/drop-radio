@@ -36,7 +36,8 @@
   "scripts": {
     "sync-audio": "gcloud storage rsync gs://drop-audio assets/drop-audio --recursive --delete-unmatched-destination-objects --exclude=.gitkeep",
     "deploy-ui": "gcloud storage rsync dist/apps/ui/web gs://drop-radio-ui --recursive --delete-unmatched-destination-objects --exclude=.gitkeep --cache-control=\"public, max-age=60\"",
-    "docs": "typedoc --options typedoc.config.mjs"
+    "docs": "typedoc --options typedoc.config.mjs",
+    "prepare": "effect-tsgo patch --typescript --no-oxlint"
   },
   "private": true,
   "nx": {
@@ -62,13 +63,14 @@
   "catalog": {
     "@babel/core": "^7.14.5",
     "@babel/preset-react": "^7.14.5",
+    "@effect/tsgo": "0.74.2",
     "@eslint/js": "^9.8.0",
     "@expo/cli": "~56.1.14",
     "@expo/vector-icons": "^15.0.2",
     "@fast-check/jest": "^2.1.1",
     "@fastify/cors": "^11.1.0",
     "@fastify/static": "^8.2.0",
-    "@google-cloud/pino-logging-gcp-config": "^1.0.6",
+    "@google-cloud/pino-logging-gcp-config": "^1.3.6",
     "@nx/devkit": "24.0.6",
     "@nx/docker": "24.0.6",
     "@nx/esbuild": "24.0.6",
@@ -106,6 +108,7 @@
     "@vitest/ui": "5.1.1",
     "axios": "^1.6.0",
     "babel-jest": "30.3.0",
+    "effect": "^4.2.1",
     "esbuild": "^0.19.2",
     "eslint": "^9.8.0",
     "eslint-config-prettier": "^10.0.0",
@@ -122,9 +125,9 @@
     "expo-router": "~56.2.22",
     "expo-splash-screen": "~56.0.16",
     "expo-video": "~56.1.4",
+    "fast-check": "^4.1.1",
     "fastify": "~5.8.2",
     "fastify-plugin": "~5.0.1",
-    "fast-check": "^4.1.1",
     "jest": "30.3.0",
     "jest-environment-jsdom": "30.0.5",
     "jest-environment-node": "^29.7.0",
@@ -179,6 +182,7 @@
   "devDependencies": {
     "@babel/core": "catalog:",
     "@babel/preset-react": "catalog:",
+    "@effect/tsgo": "catalog:",
     "@eslint/js": "catalog:",
     "@expo/cli": "catalog:",
     "@fast-check/jest": "catalog:",

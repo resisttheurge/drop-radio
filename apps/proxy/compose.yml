@@ -1,0 +1,22 @@
+name: proxy
+services:
+  proxy:
+    image: "traefik:v3.8"
+    container_name: "traefik"
+    command:
+      - "--log.level=DEBUG"
+      - "--api.insecure=true"
+      - "--api.dashboard=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entryPoints.web.address=:80"
+    networks:
+      - proxy
+    ports:
+      - "${PROXY_WEB_PORT}:80"
+      - "${PROXY_API_PORT}:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+
+networks:
+  proxy:

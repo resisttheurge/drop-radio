@@ -1,0 +1,22 @@
+{
+  "name": "@drop-radio/proxy",
+  "private": true,
+  "nx": {
+    "targets": {
+      "compose:up": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "docker compose -f {projectRoot}/compose.yml up --build --force-recreate -d"
+        }
+      },
+      "compose:down": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "docker compose -f {projectRoot}/compose.yml down -v"
+        }
+      }
+    }
+  }
+}
