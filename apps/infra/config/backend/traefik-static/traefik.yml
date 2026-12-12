@@ -1,0 +1,10 @@
+api:
+  dashboard: false
+entryPoints:
+  web:
+    address: ":8080"
+providers:
+  # Enable the file provider to define routers / middlewares / services in file
+  file:
+    filename: /etc/traefik_dynamic/dynamic.yaml
+    watch: true
