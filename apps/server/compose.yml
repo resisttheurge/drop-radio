@@ -20,5 +20,5 @@ services:
       - proxy
     labels:
       traefik.enable: true
-      traefik.http.routers.server.rule: Host(`server.localhost`)
+      traefik.http.routers.server.rule: Host(`api.localhost`)
       traefik.http.routers.server.entrypoints: web

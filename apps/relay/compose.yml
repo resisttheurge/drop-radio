@@ -15,6 +15,6 @@ services:
       - proxy
     labels:
       traefik.enable: true
-      traefik.http.routers.relay.rule: Host(`server.localhost`) && PathPrefix ()
+      traefik.http.routers.relay.rule: Host(`relay.localhost`)
       traefik.http.routers.relay.entrypoints: web
       traefik.http.services.relay.loadbalancer.server.port: 8888

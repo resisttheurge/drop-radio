@@ -13,7 +13,7 @@ services:
       - server
     labels:
       traefik.enable: true
-      traefik.http.routers.ui.rule: Host(`www.localhost`)
+      traefik.http.routers.ui.rule: Host(`www.localhost`) || Host(`localhost`)
       traefik.http.routers.ui.entrypoints: web
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
