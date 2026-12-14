@@ -9,7 +9,6 @@ import {
   Subject,
   Subscription,
   throttleTime,
-  timer,
 } from 'rxjs'
 
 import { publishRtmp } from '@drop-radio/ffmpeg'
@@ -20,7 +19,7 @@ import { convertPlaylistProgress } from './convertPlaylistProgress'
 import { Playlist } from './Playlist'
 import { Progress } from './Progress'
 import { readPlaylistFromDirectory } from './readPlaylistFromDir'
-import { writePlaylistToFile } from './writePlaylistToFile'
+import { createPlaylistArgs } from './createPlaylistArgs';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -39,7 +38,6 @@ export interface StreamDecorations {
   readonly inputDirectory: string
   readonly outputDirectory: string
   readonly rtmpUrl: URL
-  readonly playlistFile: string
   readonly playlist: Playlist
   readonly progress: Subject<Progress>
   subscription?: Subscription
@@ -52,7 +50,6 @@ const streamPlugin: FastifyPluginAsync<StreamOptions> = async (
 ) => {
   const absInDir = path.resolve(inputDirectory)
   const absOutDir = path.resolve(outputDirectory)
-  const absPlaylistFile = path.resolve(absOutDir, 'playlist.txt')
   const playlist = await readPlaylistFromDirectory(absInDir, fastify)
 
   fastify.register(startInstantPlugin, { start })
@@ -62,7 +59,6 @@ const streamPlugin: FastifyPluginAsync<StreamOptions> = async (
     inputDirectory: absInDir,
     outputDirectory: absOutDir,
     rtmpUrl,
-    playlistFile: absPlaylistFile,
     progress: new Subject<Progress>(),
     playhead() {
       const offset = fastify.start.instant.until(Temporal.Now.instant())
@@ -115,20 +111,8 @@ const streamPlugin: FastifyPluginAsync<StreamOptions> = async (
 
     fastify.log.info(`Seeking to time: ${seekTime} microseconds`)
 
-    await writePlaylistToFile(playlist, absPlaylistFile, seekTime)
-
-    if (seekTime > 0) {
-      const schedule = (playlist.duration - (seekTime % playlist.duration)) / 2
-      const milliseconds = Math.floor(schedule / 1000)
-      fastify.log.info(`Scheduling playlist replacement in ${milliseconds} ms`)
-      timer(milliseconds).subscribe(async () => {
-        await writePlaylistToFile(playlist, absPlaylistFile)
-        fastify.log.info(`Replaced playlist after ${milliseconds} ms`)
-      })
-    }
-
     fastify.stream.subscription = publishRtmp(
-      fastify.stream.playlistFile,
+      createPlaylistArgs(fastify.stream.playlist, seekTime),
       fastify.stream.rtmpUrl
     )
       .pipe(

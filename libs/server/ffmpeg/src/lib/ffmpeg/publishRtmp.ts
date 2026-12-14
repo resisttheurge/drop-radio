@@ -4,7 +4,7 @@ import { FfmpegError } from './FfmpegError'
 import { FfmpegProgress, parseFfmpegProgress } from './FfmpegProgress'
 
 export function publishRtmp(
-  inputFile: string,
+  inputArgs: string[],
   outputUrl: URL
 ): Observable<FfmpegProgress> {
   return new Observable<FfmpegProgress>((subscriber) => {
@@ -21,10 +21,7 @@ export function publishRtmp(
       '-hide_banner', // hide stdout banner to avoid cluttering the output
       '-nostats', // hide stderr stat output to avoid cluttering error messages
       ...['-progress', 'pipe:1'], // send progress updates to stdout to be read
-      '-re', // read input in "real-time" to keep stream files "live"
-      ...['-f', 'concat', '-safe', '0'], // treat input as a list of files to concatenate
-      ...['-i', inputFile], // input file to stream
-      ...['-vcodec', 'h264'],
+      ...inputArgs, // input file to stream
       ...['-acodec', 'aac', '-ar', '44100', '-ac', '1'],
       ...['-f', 'flv'],
       outputUrl.href,
