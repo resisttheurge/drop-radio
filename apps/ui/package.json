@@ -12,12 +12,13 @@
     "tags": [
       "scope:ui"
     ],
-    "implicitDependencies": [
-      "@drop-radio/server"
-    ],
     "targets": {
       "build": {
         "cache": true,
+        "inputs": [
+          "production",
+          "^production"
+        ],
         "options": {
           "platform": "web"
         },
@@ -78,7 +79,8 @@
           "command": "docker compose -f {projectRoot}/compose.yml up --build --force-recreate -d"
         },
         "dependsOn": [
-          "build"
+          "build",
+          "@drop-radio/server:build"
         ]
       },
       "compose:down": {
