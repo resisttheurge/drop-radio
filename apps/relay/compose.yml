@@ -18,5 +18,5 @@ services:
       traefik.http.routers.relay.rule: Host(`relay.localhost`)
       traefik.http.routers.relay.entrypoints: web
       traefik.http.services.relay.loadbalancer.server.port: 8888
-      traefik.http.middlewares.relay-auth.headers.customrequestheaders.Authorization: "Bearer: hls-secret-insecure"
+      traefik.http.middlewares.relay-auth.headers.customrequestheaders.Authorization: Bearer hls-secret-insecure
       traefik.http.routers.relay.middlewares: relay-auth
