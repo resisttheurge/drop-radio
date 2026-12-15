@@ -333,7 +333,7 @@ hlsAlwaysRemux: true
 # * mpegts - uses MPEG-TS segments, for maximum compatibility.
 # * fmp4 - uses fragmented MP4 segments, more efficient.
 # * lowLatency - uses Low-Latency HLS.
-hlsVariant: lowLatency
+hlsVariant: fmp4
 # Number of HLS segments to keep on the server.
 # Segments allow to seek through the stream.
 # Their number doesn't influence latency.
@@ -363,7 +363,7 @@ hlsMuxerCloseAfter: 60s
 # Secret to identify requests coming from a CDN.
 # The CDN must insert this secret in every request in the
 # 'Authorization: Bearer' header.
-hlsCDNSecret: ""
+hlsCDNSecret: "hls-secret-insecure"
 
 ###############################################
 # Global settings -> WebRTC server
