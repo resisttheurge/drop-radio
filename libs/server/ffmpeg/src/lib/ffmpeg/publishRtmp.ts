@@ -22,7 +22,7 @@ export function publishRtmp(
       '-nostats', // hide stderr stat output to avoid cluttering error messages
       ...['-progress', 'pipe:1'], // send progress updates to stdout to be read
       ...inputArgs, // input file to stream
-      ...['-acodec', 'aac', '-ar', '44100', '-ac', '1'],
+      ...['-acodec', 'aac', '-ar', '44100', '-ac', '2'],
       ...['-f', 'flv'],
       outputUrl.href,
     ])
