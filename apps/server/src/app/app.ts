@@ -14,10 +14,6 @@ export async function app(fastify: FastifyInstance) {
     'INPUT_DIRECTORY must be provided as an environment variable'
   )
   invariant(
-    env.OUTPUT_DIRECTORY,
-    'OUTPUT_DIRECTORY must be provided as an environment variable'
-  )
-  invariant(
     env.RTMP_URL,
     'RTMP_URL must be provided as an environment variable'
   )
@@ -26,7 +22,6 @@ export async function app(fastify: FastifyInstance) {
 
   fastify.register(streamPlugin, {
     inputDirectory: path.resolve(env.INPUT_DIRECTORY),
-    outputDirectory: path.resolve(env.OUTPUT_DIRECTORY),
     rtmpUrl: new URL(env.RTMP_URL),
     start: env.START,
   })

@@ -1,25 +1,24 @@
-import path from 'node:path'
+import path from 'node:path';
 
-import { FastifyPluginAsync } from 'fastify'
-import fp from 'fastify-plugin'
+import { FastifyPluginAsync } from 'fastify';
+import fp from 'fastify-plugin';
 import {
-  filter,
-  firstValueFrom,
-  repeat,
-  Subject,
-  Subscription,
-  throttleTime,
-} from 'rxjs'
+    filter,
+    firstValueFrom,
+    repeat,
+    Subject,
+    Subscription,
+    throttleTime,
+} from 'rxjs';
 
-import { publishRtmp } from '@drop-radio/ffmpeg'
+import { publishRtmp } from '@drop-radio/ffmpeg';
 
-import startInstantPlugin from '../start-instant-plugin'
-import { cleanupStreamFiles } from './cleanupStreamFiles'
-import { convertPlaylistProgress } from './convertPlaylistProgress'
-import { Playlist } from './Playlist'
-import { Progress } from './Progress'
-import { readPlaylistFromDirectory } from './readPlaylistFromDir'
+import startInstantPlugin from '../start-instant-plugin';
+import { convertPlaylistProgress } from './convertPlaylistProgress';
 import { createPlaylistArgs } from './createPlaylistArgs';
+import { Playlist } from './Playlist';
+import { Progress } from './Progress';
+import { readPlaylistFromDirectory } from './readPlaylistFromDir';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -30,13 +29,11 @@ declare module 'fastify' {
 export interface StreamOptions {
   readonly inputDirectory: string
   readonly rtmpUrl: URL
-  readonly outputDirectory?: string
   readonly start?: string
 }
 
 export interface StreamDecorations {
   readonly inputDirectory: string
-  readonly outputDirectory: string
   readonly rtmpUrl: URL
   readonly playlist: Playlist
   readonly progress: Subject<Progress>
@@ -46,10 +43,9 @@ export interface StreamDecorations {
 
 const streamPlugin: FastifyPluginAsync<StreamOptions> = async (
   fastify,
-  { inputDirectory, rtmpUrl, start, outputDirectory = inputDirectory }
+  { inputDirectory, rtmpUrl, start }
 ) => {
   const absInDir = path.resolve(inputDirectory)
-  const absOutDir = path.resolve(outputDirectory)
   const playlist = await readPlaylistFromDirectory(absInDir, fastify)
 
   fastify.register(startInstantPlugin, { start })
@@ -57,7 +53,6 @@ const streamPlugin: FastifyPluginAsync<StreamOptions> = async (
   fastify.decorate('stream', {
     playlist,
     inputDirectory: absInDir,
-    outputDirectory: absOutDir,
     rtmpUrl,
     progress: new Subject<Progress>(),
     playhead() {
@@ -96,8 +91,6 @@ const streamPlugin: FastifyPluginAsync<StreamOptions> = async (
       fastify.close()
     },
   })
-
-  await cleanupStreamFiles(fastify.stream.outputDirectory)
 
   fastify.get('/progress', async (_, reply) => {
     const progress = await firstValueFrom(fastify.stream.progress)
