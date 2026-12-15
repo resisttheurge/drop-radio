@@ -46,10 +46,21 @@
         }
       ],
       [
-        "expo-audio",
+        "react-native-audio-api",
         {
-          "microphonePermission": false,
-          "recordAudioAndroid": false
+          "enableFFmpeg": true,
+          "disableStaticExternalLibs": true,
+          "iosBackgroundMode": true,
+          "androidPermissions" : [
+            "android.permission.MODIFY_AUDIO_SETTINGS",
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+            "android.permission.INTERNET"
+          ],
+          "androidForegroundService": true,
+          "androidFSTypes": [
+            "mediaPlayback"
+          ]
         }
       ],
       [

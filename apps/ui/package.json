@@ -94,12 +94,13 @@
   },
   "dependencies": {
     "@expo/vector-icons": "catalog:",
-    "expo-audio": "catalog:",
     "expo-constants": "catalog:",
     "expo-router": "catalog:",
-    "expo-server": "catalog",
     "expo-splash-screen": "catalog:",
-    "expo-video": "catalog:"
+    "expo-video": "catalog:",
+    "react-native-audio-api": "catalog:",
+    "react-native-reanimated": "catalog:",
+    "react-native-worklets": "catalog:"
   },
   "devDependencies": {
     "expo-atlas": "catalog:",

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import {
   Animated,
   Easing,
@@ -6,15 +6,9 @@ import {
   StyleSheet,
   useColorScheme,
 } from 'react-native'
-import TrackPlayer, {
-  Event,
-  State,
-  useTrackPlayerEvents,
-} from 'react-native-track-player'
 
-/* eslint-disable-next-line */
+import { isPlaybackActive, useAudioTagContext } from 'react-native-audio-api'
 import { useRotation } from '../hooks/useRotation'
-import useTrackPlayer from '../hooks/useTrackPlayer'
 
 export enum StreamPlayerState {
   Init = 'init',
@@ -24,11 +18,7 @@ export enum StreamPlayerState {
   Paused = 'paused',
 }
 
-export interface StreamPlayerProps {
-  streamUrl: URL
-}
-
-export function StreamPlayer({ streamUrl }: StreamPlayerProps) {
+export function StreamPlayer() {
   const colorScheme = useColorScheme()
   const icon = useMemo(
     () =>
@@ -37,32 +27,8 @@ export function StreamPlayer({ streamUrl }: StreamPlayerProps) {
         : require('../../assets/images/spinner_light.png'),
     [colorScheme]
   )
-  const [trackPlayerState, setTrackPlayerState] = useState(State.None)
-  const { initialized } = useTrackPlayer({
-    url: streamUrl.href,
-  })
 
-  useTrackPlayerEvents([Event.PlaybackState], (event) =>
-    setTrackPlayerState(event.state)
-  )
-
-  const streamPlayerState = useMemo(() => {
-    if (trackPlayerState === State.Error) {
-      return StreamPlayerState.Error
-    } else if (!initialized) {
-      return StreamPlayerState.Init
-    } else if (trackPlayerState === State.Playing) {
-      return StreamPlayerState.Playing
-    } else if (
-      trackPlayerState === State.Paused ||
-      trackPlayerState === State.Stopped ||
-      trackPlayerState === State.Ready
-    ) {
-      return StreamPlayerState.Paused
-    } else {
-      return StreamPlayerState.Loading
-    }
-  }, [initialized, trackPlayerState])
+  const { playbackState, play, pause, setMuted } = useAudioTagContext()
 
   const { rpm, rotation } = useRotation()
   const opacity = useRef(new Animated.Value(1)).current
@@ -84,22 +50,19 @@ export function StreamPlayer({ streamUrl }: StreamPlayerProps) {
   }, [opacity, scale])
 
   const onPress = useCallback(() => {
-    switch (streamPlayerState) {
-      case StreamPlayerState.Paused:
-        TrackPlayer.play()
-        break
-      case StreamPlayerState.Playing:
-        TrackPlayer.pause()
-        break
+    if (isPlaybackActive(playbackState)) {
+      pause()
+    } else {
+      play()
     }
-  }, [streamPlayerState])
+  }, [playbackState, play, pause])
 
   const onLongPress = useCallback(() => {
-    TrackPlayer.setVolume(0)
-  }, [])
+    setMuted(true)
+  }, [setMuted])
 
   const onPressOut = useCallback(() => {
-    TrackPlayer.setVolume(1)
+    setMuted(false)
     Animated.parallel([
       Animated.spring(opacity, {
         toValue: 1,
@@ -110,7 +73,7 @@ export function StreamPlayer({ streamUrl }: StreamPlayerProps) {
         useNativeDriver: true,
       }),
     ]).start()
-  }, [opacity, scale])
+  }, [opacity, scale, setMuted])
 
   const resetRpmAnim = useMemo(
     () =>
@@ -273,18 +236,15 @@ export function StreamPlayer({ streamUrl }: StreamPlayerProps) {
   )
 
   useEffect(() => {
-    switch (streamPlayerState) {
-      case StreamPlayerState.Playing:
+    switch (playbackState) {
+      case 'playing':
         playAnimation.start()
         break
-      case StreamPlayerState.Paused:
+      case 'paused':
         pausedAnimation.start()
         break
-      case StreamPlayerState.Loading:
+      case 'buffering':
         loadingAnimation.start()
-        break
-      case StreamPlayerState.Error:
-        errorAnimation.start()
         break
       default:
         resetAllAnim.start()
@@ -295,15 +255,12 @@ export function StreamPlayer({ streamUrl }: StreamPlayerProps) {
     loadingAnimation,
     errorAnimation,
     pausedAnimation,
-    streamPlayerState,
+    playbackState,
   ])
 
   return (
     <Animated.View style={[styles.container, {}]}>
       <Pressable
-        disabled={
-          streamPlayerState !== 'paused' && streamPlayerState !== 'playing'
-        }
         onPressIn={onPressIn}
         onLongPress={onLongPress}
         onPressOut={onPressOut}

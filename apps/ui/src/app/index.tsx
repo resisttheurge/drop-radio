@@ -1,6 +1,7 @@
 import Constants from 'expo-constants'
 import { useMemo } from 'react'
 import { SafeAreaView, useColorScheme } from 'react-native'
+import { Audio } from 'react-native-audio-api'
 import invariant from 'tiny-invariant'
 import StreamPlayer from '../components/StreamPlayer'
 
@@ -26,7 +27,9 @@ export const App = () => {
         style,
       ]}
     >
-      <StreamPlayer streamUrl={streamUrl} />
+      <Audio source={streamUrl.href} autoPlay>
+        <StreamPlayer />
+      </Audio>
     </SafeAreaView>
   )
 }
