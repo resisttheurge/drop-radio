@@ -886,7 +886,7 @@ paths:
       # Available values are: AV1, VP9, H265, H264, Opus, MPEG4Audio, G711, LPCM
       - codec: MPEG4Audio
         sampleRate: 44100
-        channelCount: 1
+        channelCount: 2
         # in case of MPEG4Audio, G711, LPCM, sampleRate and ChannelCount must be provided too.
         #  sampleRate: 48000
         #  channelCount: 2
