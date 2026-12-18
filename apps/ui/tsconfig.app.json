@@ -12,6 +12,7 @@
   },
   "files": ["../../node_modules/@nx/expo/typings/svg.d.ts"],
   "exclude": [
+    "server.ts",
     "app.config.ts",
     "out-tsc",
     "dist",

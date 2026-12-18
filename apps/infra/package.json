@@ -1,0 +1,26 @@
+{
+  "name": "@drop-radio/infra",
+  "private": true,
+  "nx": {
+    "targets": {
+      "tf:init": {
+        "command": "tofu init",
+        "options": {
+          "cwd": "{projectRoot}"
+        }
+      },
+      "tf:plan": {
+        "command": "tofu plan",
+        "options": {
+          "cwd": "{projectRoot}"
+        }
+      },
+      "tf:apply": {
+        "command": "tofu apply",
+        "options": {
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
+  }
+}

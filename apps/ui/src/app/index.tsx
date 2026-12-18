@@ -1,12 +1,13 @@
 import Constants from 'expo-constants'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { SafeAreaView, useColorScheme } from 'react-native'
+import { Audio } from 'react-native-audio-api'
 import invariant from 'tiny-invariant'
 import StreamPlayer from '../components/StreamPlayer'
 
 const SERVER_URL = Constants.expoConfig?.extra?.SERVER_URL
 invariant(SERVER_URL, 'Environment variable SERVER_URL is not set')
-const streamUrl = `${SERVER_URL}/stream/live.m3u8`
+const streamUrl = new URL('./live/index.m3u8?cookieCheck=1', SERVER_URL + '/')
 
 export const App = () => {
   const colorScheme = useColorScheme()
@@ -16,6 +17,7 @@ export const App = () => {
     }),
     [colorScheme]
   )
+  const [hash, setHash] = useState(Math.random())
 
   return (
     <SafeAreaView
@@ -26,7 +28,14 @@ export const App = () => {
         style,
       ]}
     >
-      <StreamPlayer streamUrl={streamUrl} />
+      <Audio
+        key={hash}
+        source={streamUrl.href}
+        autoPlay
+        onError={() => setHash(Math.random())}
+      >
+        <StreamPlayer />
+      </Audio>
     </SafeAreaView>
   )
 }

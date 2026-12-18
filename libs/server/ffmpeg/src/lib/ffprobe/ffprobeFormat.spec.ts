@@ -3,11 +3,11 @@ import child_process, { ChildProcess } from 'node:child_process'
 import { fc, it } from '@fast-check/jest'
 import { Mock, mock } from 'ts-jest-mocker'
 
-import { ffprobeFormat } from './ffprobeFormat'
-import { FFProbeError } from './FFProbeError'
 import { Arbitrary } from 'fast-check'
-import { FFProbeResult } from './FFProbeResult'
 import { Readable } from 'node:stream'
+import { FFProbeError } from './FFProbeError'
+import { ffprobeFormat } from './ffprobeFormat'
+import { FFProbeResult } from './FFProbeResult'
 
 jest.mock('node:child_process')
 
@@ -109,8 +109,10 @@ describe('ffprobeFormat', () => {
       expect(mock_child_process.spawn).toHaveBeenCalledWith('ffprobe', [
         '-hide_banner',
         '-show_format',
-        '-of',
-        'json=c=1',
+        '-show_streams',
+        ...['-select_streams', 'a'],
+        '-show_error',
+        ...['-of', 'json=c=1'],
         input,
       ])
 

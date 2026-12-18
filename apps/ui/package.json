@@ -12,14 +12,15 @@
     "tags": [
       "scope:ui"
     ],
-    "implicitDependencies": [
-      "@drop-radio/server"
-    ],
     "targets": {
       "build": {
+        "cache": true,
+        "inputs": [
+          "production",
+          "^production"
+        ],
         "options": {
-          "platform": "web",
-          "clear": false
+          "platform": "web"
         },
         "configurations": {
           "test": {},
@@ -57,7 +58,7 @@
       },
       "docker:build": {
         "dependsOn": [
-          "build"
+          "^build"
         ]
       },
       "docker:run": {
@@ -78,7 +79,7 @@
           "command": "docker compose -f {projectRoot}/compose.yml up --build --force-recreate -d"
         },
         "dependsOn": [
-          "build",
+          "^build",
           "@drop-radio/server:compose:up"
         ]
       },
@@ -96,14 +97,16 @@
   },
   "dependencies": {
     "@expo/vector-icons": "catalog:",
-    "expo-audio": "catalog:",
     "expo-constants": "catalog:",
     "expo-router": "catalog:",
     "expo-splash-screen": "catalog:",
-    "expo-video": "catalog:"
+    "expo-video": "catalog:",
+    "react-native-audio-api": "catalog:",
+    "react-native-reanimated": "catalog:",
+    "react-native-worklets": "catalog:"
   },
   "devDependencies": {
-    "expo-atlas": "^0.4.0",
+    "expo-atlas": "catalog:",
     "jest-expo": "catalog:"
   }
 }

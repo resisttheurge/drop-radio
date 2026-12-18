@@ -2,68 +2,31 @@
   "name": "@drop-radio/server",
   "version": "0.0.1",
   "private": true,
+  "type": "module",
+  "module": "src/main.ts",
   "nx": {
     "tags": [
       "scope:server"
     ],
     "targets": {
-      "build": {
-        "executor": "@nx/esbuild:esbuild",
-        "outputs": [
-          "{options.outputPath}"
-        ],
-        "defaultConfiguration": "prod",
-        "options": {
-          "platform": "node",
-          "outputPath": "apps/server/dist",
-          "format": [
-            "cjs"
-          ],
-          "main": "apps/server/src/main.ts",
-          "tsConfig": "apps/server/tsconfig.app.json",
-          "assets": [
-            "apps/server/src/assets"
-          ],
-          "esbuildOptions": {
-            "sourcemap": true,
-            "outExtension": {
-              ".js": ".js"
-            }
-          }
-        },
-        "configurations": {
-          "prod": {
-            "bundle": true,
-            "thirdParty": true,
-            "esbuildOptions": {
-              "sourcemap": false,
-              "outExtension": {
-                ".js": ".js"
-              }
-            }
-          }
-        }
-      },
       "serve": {
         "continuous": true,
-        "executor": "@nx/js:node",
+        "command": "bun --watch --no-clear {projectRoot}/src/main.ts",
         "dependsOn": [
-          "^build"
-        ],
-        "options": {
-          "buildTarget": "@drop-radio/server:build",
-          "runBuildTargetDependencies": false
-        },
-        "configurations": {
-          "prod": {
-            "buildTarget": "@drop-radio/server:build:prod"
-          }
-        }
+          "^build",
+          "^compose:up"
+        ]
       },
       "test": {
         "options": {
           "passWithNoTests": true
         }
+      },
+      "build": {
+        "command": "bun build --compile --trim --target=${BUN_TARGET} --outfile={projectRoot}/dist/bin/drop-radio-server {projectRoot}/src/main.ts",
+        "dependsOn": [
+          "^build"
+        ]
       },
       "docker:build": {
         "dependsOn": [
@@ -103,5 +66,8 @@
         }
       }
     }
+  },
+  "dependencies": {
+    "@drop-radio/stream-plugin": "workspace:"
   }
 }

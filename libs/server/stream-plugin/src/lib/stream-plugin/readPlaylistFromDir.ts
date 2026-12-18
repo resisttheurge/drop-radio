@@ -1,27 +1,33 @@
 import fs from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { basename, extname, resolve } from 'node:path'
 
 import { ffprobeFormat } from '@drop-radio/ffmpeg'
 
+import { FastifyInstance } from 'fastify'
 import { Playlist, PlaylistEntry } from './Playlist'
 
 export async function readPlaylistFromDirectory(
   directory: string,
-  fileExtension = 'wav'
+  fastify: FastifyInstance
 ): Promise<Playlist> {
   const entries = [] as PlaylistEntry[]
-  const fileExtensionRegExp = new RegExp(`.${fileExtension}$`)
-  for await (const file of fs.glob(`**/*.${fileExtension}`, {
+  for await (const file of fs.glob(`**/*.*`, {
     cwd: directory,
   })) {
     const path = resolve(directory, file)
-    const { format } = await ffprobeFormat(path)
-    entries.push({
-      title: file.replace(fileExtensionRegExp, ''),
-      filename: file,
-      duration: Number.parseInt(format.duration.replace('.', '')),
-      filepath: path,
-    })
+    const { error, format, streams } = await ffprobeFormat(path)
+    if (error) {
+      fastify.log.error(`Failed to read file ${file}: ${error.string}`)
+    } else if (streams.length === 0) {
+      fastify.log.warn(`File ${file} has no audio streams`)
+    } else {
+      entries.push({
+        title: basename(file, extname(file)),
+        filename: basename(file),
+        duration: Number.parseInt(format.duration.replace('.', '')),
+        filepath: path,
+      })
+    }
   }
   return new Playlist(entries)
 }
