@@ -101,12 +101,6 @@
     "apps/infra": {
       "name": "@drop-radio/infra",
     },
-    "apps/proxy": {
-      "name": "@drop-radio/proxy",
-    },
-    "apps/relay": {
-      "name": "@drop-radio/relay",
-    },
     "apps/server": {
       "name": "@drop-radio/server",
       "version": "0.0.1",
@@ -553,10 +547,6 @@
     "@drop-radio/ffmpeg": ["@drop-radio/ffmpeg@workspace:libs/server/ffmpeg"],
 
     "@drop-radio/infra": ["@drop-radio/infra@workspace:apps/infra"],
-
-    "@drop-radio/proxy": ["@drop-radio/proxy@workspace:apps/proxy"],
-
-    "@drop-radio/relay": ["@drop-radio/relay@workspace:apps/relay"],
 
     "@drop-radio/server": ["@drop-radio/server@workspace:apps/server"],
 

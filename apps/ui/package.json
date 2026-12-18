@@ -58,7 +58,7 @@
       },
       "docker:build": {
         "dependsOn": [
-          "build"
+          "^build"
         ]
       },
       "docker:run": {
@@ -79,8 +79,8 @@
           "command": "docker compose -f {projectRoot}/compose.yml up --build --force-recreate -d"
         },
         "dependsOn": [
-          "build",
-          "@drop-radio/server:build"
+          "^build",
+          "@drop-radio/server:compose:up"
         ]
       },
       "compose:down": {
@@ -88,7 +88,10 @@
         "cache": false,
         "options": {
           "command": "docker compose -f {projectRoot}/compose.yml down -v"
-        }
+        },
+        "dependsOn": [
+          "@drop-radio/server:compose:down"
+        ]
       }
     }
   },

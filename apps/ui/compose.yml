@@ -1,16 +1,8 @@
-name: "ui"
-include:
-  - ../proxy/compose.yml
-  - ../relay/compose.yml
-  - ../server/compose.yml
+name: "ui-web"
 services:
-  ui:
+  ui-web:
     container_name: caddy
     image: caddy:2-alpine
-    depends_on:
-      - proxy
-      - relay
-      - server
     labels:
       traefik.enable: true
       traefik.http.routers.ui.rule: Host(`www.localhost`) || Host(`localhost`)
@@ -20,8 +12,6 @@ services:
       - ./dist:/srv
       - caddy_data:/data
       - caddy_config:/config
-    networks:
-      - proxy
 
 volumes:
   caddy_data:

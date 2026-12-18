@@ -8,9 +8,6 @@
     "tags": [
       "scope:server"
     ],
-    "implicitDependencies": [
-      "@drop-radio/relay"
-    ],
     "targets": {
       "serve": {
         "continuous": true,
@@ -49,20 +46,6 @@
         "options": {
           "publish": "${SERVER_PORT}:80",
           "volume": "${SERVER_VOLUME}:/app/input"
-        }
-      },
-      "compose:ps": {
-        "executor": "nx:run-commands",
-        "cache": false,
-        "options": {
-          "command": "docker compose -f {projectRoot}/compose.yml ps"
-        }
-      },
-      "compose:logs": {
-        "executor": "nx:run-commands",
-        "cache": false,
-        "options": {
-          "command": "docker compose -f {projectRoot}/compose.yml logs"
         }
       },
       "compose:up": {

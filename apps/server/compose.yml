@@ -1,8 +1,35 @@
 name: "server"
-include:
-  - ../proxy/compose.yml
-  - ../relay/compose.yml
 services:
+  proxy:
+    image: "traefik:3.8.3"
+    container_name: "traefik"
+    command:
+      - "--log.level=DEBUG"
+      - "--api.insecure=true"
+      - "--api.dashboard=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entryPoints.web.address=:80"
+    ports:
+      - "${PROXY_WEB_PORT}:80"
+      - "${PROXY_API_PORT}:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+
+  relay:
+    image: bluenviron/mediamtx:1.22.1
+    container_name: mediamtx
+    environment:
+      - MTX_RTSPTRANSPORTS=tcp
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml
+    depends_on:
+      - proxy
+    labels:
+      traefik.enable: true
+      traefik.http.routers.relay.rule: Host(`relay.localhost`)
+      traefik.http.routers.relay.entrypoints: web
+      traefik.http.services.relay.loadbalancer.server.port: 8888
   server:
     build: .
     container_name: bun
@@ -13,8 +40,6 @@ services:
       - SERVER_HOST=0.0.0.0
     volumes:
       - ../../${INPUT_DIRECTORY}:/usr/app/share/drop-radio-server/
-    networks:
-      - proxy
     depends_on:
       - relay
       - proxy
