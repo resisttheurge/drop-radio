@@ -56,22 +56,6 @@
           "passWithNoTests": true
         }
       },
-      "docker:build": {
-        "dependsOn": [
-          "^build"
-        ]
-      },
-      "docker:run": {
-        "options": {
-          "rm": "true",
-          "publish": "$UI_PORT:80"
-        },
-        "continuous": true,
-        "dependsOn": [
-          "docker:build",
-          "@drop-radio/server:docker:run"
-        ]
-      },
       "compose:up": {
         "executor": "nx:run-commands",
         "cache": false,

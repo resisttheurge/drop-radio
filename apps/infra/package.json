@@ -13,12 +13,53 @@
         "command": "tofu plan",
         "options": {
           "cwd": "{projectRoot}"
-        }
+        },
+        "dependsOn": [
+          "tf:space:select"
+        ]
       },
       "tf:apply": {
         "command": "tofu apply",
         "options": {
           "cwd": "{projectRoot}"
+        }
+      },
+      "tf:validate": {
+        "command": "tofu validate",
+        "options": {
+          "cwd": "{projectRoot}"
+        }
+      },
+      "tf:space:list": {
+        "command": "tofu workspace list",
+        "options": {
+          "cwd": "{projectRoot}"
+        }
+      },
+      "tf:space:select": {
+        "command": "tofu workspace select -or-create {args}",
+        "options": {
+          "cwd": "{projectRoot}",
+          "args": [
+            "default"
+          ]
+        },
+        "configurations": {
+          "dev": {
+            "args": [
+              "default"
+            ]
+          },
+          "test": {
+            "args": [
+              "preview"
+            ]
+          },
+          "prod": {
+            "args": [
+              "live"
+            ]
+          }
         }
       }
     }

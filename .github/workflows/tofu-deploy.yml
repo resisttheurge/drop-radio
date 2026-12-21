@@ -1,0 +1,114 @@
+name: OpenTofu Deploy
+on:
+  workflow_call:
+    inputs:
+      workspace:
+        description: 'The OpenTofu workspace to deploy to (e.g. live, development)'
+        required: true
+        type: string
+      server_image_digest:
+        description: 'OCI digest of the drop-radio-server image to pin'
+        required: true
+        type: string
+    outputs:
+      server_image_url:
+        description: 'Resolved image reference for the server container'
+        value: ${{ jobs.tofu-plan.outputs.server_image_url }}
+
+jobs:
+  resolve-workspace:
+    name: Resolve tofu workspace
+    runs-on: ubuntu-latest
+    outputs:
+      workspace: ${{ steps.map.outputs.workspace }}
+    steps:
+      - id: map
+        run: |
+          case "${{ inputs.workspace }}" in
+            live) echo "workspace=live" >> "$GITHUB_OUTPUT" ;;
+            *)    echo "workspace=${{ inputs.workspace }}" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+  tofu-plan:
+    name: tofu plan
+    needs: resolve-workspace
+    runs-on: ubuntu-latest
+    outputs:
+      server_image_url: ${{ steps.plan-outputs.outputs.server_image_url }}
+    defaults:
+      run:
+        working-directory: apps/infra
+    permissions:
+      contents: 'read'
+      id-token: 'write'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: drop-radio
+          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.TOFU_SERVICE_ACCOUNT }}
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+
+      - name: Select workspace
+        run: tofu workspace select -or-create "${{ needs.resolve-workspace.outputs.workspace }}"
+
+      - name: tofu init
+        run: tofu init -input=false
+
+      - name: tofu plan
+        id: plan
+        run: |
+          tofu plan -input=false -out=tfplan \
+            -var="server_image_digest=${{ inputs.server_image_digest }}"
+          tofu show -json tfplan > tfplan.json
+
+      - name: Extract deployed image URLs from plan
+        id: plan-outputs
+        run: |
+          jq -r '.. | objects | select(.type == "google_cloud_run_v2_service") | .values.template[0].containers[0].image' tfplan.json | sort -u | grep -v '^$' > image-refs.txt || true
+          echo "server_image_url=$(grep -i server image-refs.txt | head -n1)" >> "$GITHUB_OUTPUT"
+          echo "ui_image_url=$(grep -vi server image-refs.txt | head -n1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ needs.resolve-workspace.outputs.workspace }}
+          path: apps/infra/tfplan
+
+  tofu-apply:
+    name: tofu apply
+    needs: [resolve-workspace, tofu-plan]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/infra
+    permissions:
+      contents: 'read'
+      id-token: 'write'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: drop-radio
+          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.TOFU_SERVICE_ACCOUNT }}
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+
+      - name: Download plan
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan-${{ needs.resolve-workspace.outputs.workspace }}
+
+      - name: tofu apply
+        run: tofu apply -input=false tfplan

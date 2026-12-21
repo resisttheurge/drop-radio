@@ -4,99 +4,112 @@ resource "google_storage_folder" "cfg_frontend" {
 }
 
 resource "google_storage_folder" "cfg_frontend_caddy" {
-  bucket = google_storage_bucket.config.name
+  bucket = google_storage_folder.cfg_frontend.bucket
   name   = "${google_storage_folder.cfg_frontend.name}caddy/"
 }
 
-resource "google_storage_bucket_object" "cfg_frontend_caddyfile" {
+resource "google_storage_bucket_object" "cfg_frontend_caddy" {
   bucket  = google_storage_folder.cfg_frontend_caddy.bucket
   name    = "${google_storage_folder.cfg_frontend_caddy.name}Caddyfile"
-  content = templatefile("${path.module}/config/frontend/caddy/Caddyfile.tftpl", {})
+  content = <<-EOT
+    {
+      auto_https off
+    }
+
+    :${local.ui_web_port} {
+      encode
+      root /srv
+      
+      route {
+        try_files {path} /index.html
+        header /index.html Cache-Control "public, max-age=0, must-revalidate"
+      }
+
+      file_server
+    } 
+    EOT
 }
 
 resource "google_storage_bucket" "site" {
-  name     = "drop-radio-static-site"
-  location = "US"
+  name     = "${local.env_prefix}site"
+  location = var.default_multiregion
 }
 
-resource "google_storage_folder" "backup_site" {
+resource "google_storage_folder" "site_live" {
   bucket = google_storage_bucket.site.name
-  name   = "live-/"
+  name   = "live/"
 }
 
-resource "google_storage_folder" "live_site" {
-  bucket        = google_storage_bucket.site.name
-  name          = "live/"
-  force_destroy = true
-}
-
-resource "google_storage_bucket_object" "live_site_contents" {
-  bucket   = google_storage_folder.live_site.bucket
-  for_each = fileset("${path.module}../ui/dist", "**")
-  name     = "${google_storage_folder.live_site.name}${each.value}"
-  source = "${path.module}../ui/dist/${each.value}"
+resource "google_storage_bucket_iam_member" "runner_site_upload" {
+  bucket = google_storage_bucket.site.name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:opentofu-runner@drop-radio.iam.gserviceaccount.com"
 }
 
 resource "google_cloud_run_v2_service" "frontend" {
-  name     = "drop-radio-frontend"
+  name     = "${local.env_prefix}frontend"
   location = var.default_region
   ingress  = "INGRESS_TRAFFIC_ALL"
   template {
     scaling {
-      min_instance_count = 1
+      min_instance_count = local.is_live ? 1 : 0
       max_instance_count = 1
     }
     containers {
       image = "caddy:2-alpine"
-      resources {
-        startup_cpu_boost = true
-        cpu_idle          = true
+      name  = "serve"
+      ports {
+        container_port = 80
       }
       volume_mounts {
-        name       = "static_conf"
+        name       = "static-site"
+        mount_path = "/srv"
+      }
+      volume_mounts {
+        name       = "caddy-config"
         mount_path = "/etc/caddy/"
       }
       volume_mounts {
-        name       = "static_site"
-        mount_path = "/srv/"
+        name       = "caddy-config-internal"
+        mount_path = "/config"
       }
       volume_mounts {
-        name       = "caddy_data"
-        mount_path = "/data/"
+        name       = "caddy-data"
+        mount_path = "/data"
       }
-      volume_mounts {
-        name       = "caddy_conf"
-        mount_path = "/config/"
+      resources {
+        cpu_idle          = true
+        startup_cpu_boost = true
       }
     }
     volumes {
-      name = "static_conf"
+      name = "static-site"
       gcs {
-        bucket        = google_storage_folder.cfg_frontend_caddy.bucket
+        bucket        = google_storage_folder.site_live.bucket
         read_only     = true
-        mount_options = ["only-dir=${google_storage_folder.cfg_frontend_caddy.name}"]
+        mount_options = ["only-dir=${google_storage_folder.site_live.name}"]
       }
     }
     volumes {
-      name = "static_site"
+      name = "caddy-config"
       gcs {
-        bucket        = google_storage_folder.live_site.bucket
+        bucket        = google_storage_folder.site_live.bucket
         read_only     = true
-        mount_options = ["only-dir=${google_storage_folder.live_site.name}"]
+        mount_options = ["only-dir=${google_storage_folder.site_live.name}"]
       }
     }
     volumes {
-      name = "caddy_data"
+      name = "caddy-config-internal"
     }
     volumes {
-      name = "caddy_conf"
+      name = "caddy-data"
     }
   }
-  depends_on = [google_storage_bucket_object.cfg_frontend_caddyfile, google_storage_bucket_object.live_site_contents]
 }
 
-resource "google_cloud_run_domain_mapping" "frontend-mapping" {
-  name     = var.default_domain
+resource "google_cloud_run_domain_mapping" "frontend_mapping" {
+  for_each = toset(local.ui_domains)
+  name     = each.key
   location = google_cloud_run_v2_service.frontend.location
   metadata {
     namespace = var.project_id

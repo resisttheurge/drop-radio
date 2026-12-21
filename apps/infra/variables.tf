@@ -22,14 +22,14 @@ variable "default_zone" {
   default     = "us-central1-c"
 }
 
-variable "default_domain" {
-  description = "Default domain for the project"
+variable "server_image_tag" {
+  description = "Image tag to use for the drop-radio-server image"
   type        = string
-  default     = "dropradio.info"
+  default     = "development"
 }
 
-variable "environment" {
-  description = "Deployment environment"
+variable "server_image_digest" {
+  description = "OCI digest pinning the exact drop-radio-server artifact to deploy (set by CI)"
   type        = string
-  default     = "dev"
+  default     = ""
 }
