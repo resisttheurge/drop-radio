@@ -35,9 +35,12 @@ import { FFProbeResult } from './FFProbeResult'
  * })
  * ```
  */
-export function ffprobeFormat(
-  input: string
-): Promise<FFProbeResult & { format: NonNullable<FFProbeResult['format']> }> {
+export function ffprobeFormat(input: string): Promise<
+  FFProbeResult & {
+    format: NonNullable<FFProbeResult['format']>
+    streams: NonNullable<FFProbeResult['streams']>
+  }
+> {
   return new Promise((resolve, reject) => {
     // create buffers to store stdout and stderr data to be used when the
     // promise is resolved or rejected
@@ -48,6 +51,9 @@ export function ffprobeFormat(
     const probe = spawn('ffprobe', [
       '-hide_banner', // hide version and configuration information
       '-show_format', // include format data
+      '-show_streams', // include stream data
+      ...['-select_streams', 'a'], // select only audio streams
+      '-show_error', // include error details if it fails
       ...['-of', 'json=c=1'], // format output as JSON in compact mode
       input,
     ])
@@ -81,6 +87,7 @@ export function ffprobeFormat(
               resolve(
                 JSON.parse(stdoutBuffer.toString()) as FFProbeResult & {
                   format: NonNullable<FFProbeResult['format']>
+                  streams: NonNullable<FFProbeResult['streams']>
                 }
               )
             } catch (error) {

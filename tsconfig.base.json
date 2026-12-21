@@ -1,11 +1,12 @@
 {
+  "$schema": "./node_modules/@effect/tsgo/schema.json",
   "compilerOptions": {
     "composite": true,
     "declarationMap": true,
     "emitDeclarationOnly": true,
     "importHelpers": true,
     "isolatedModules": true,
-    "lib": ["ES2024", "ESNext.Temporal"],
+    "lib": ["es2025", "ESNext.Temporal"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "noEmitOnError": true,
@@ -15,10 +16,15 @@
     "noUnusedLocals": true,
     "skipLibCheck": true,
     "strict": true,
-    "target": "ES2024",
+    "target": "es2025",
     "customConditions": ["@drop-radio/source"],
     "noUncheckedSideEffectImports": false,
     "types": ["*"],
-    "ignoreDeprecations": "6.0"
+    "ignoreDeprecations": "6.0",
+    "plugins": [
+      {
+        "name": "@effect/language-service"
+      }
+    ]
   }
 }

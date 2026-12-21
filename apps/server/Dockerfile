@@ -1,25 +1,18 @@
-FROM docker.io/node:26-alpine
+FROM debian:12-slim AS base
+
 LABEL org.opencontainers.image.source="https://github.com/resisttheurge/drop-radio"
 LABEL org.opencontainers.image.description="Drop Radio Server Docker Image"
 
-# install ffmpeg
-RUN apk upgrade -U \ 
-    && apk add ca-certificates ffmpeg libva-intel-driver \
-    && rm -rf /var/cache/*
+COPY --from=docker.io/mwader/static-ffmpeg:6.1.1\
+    /ffmpeg /ffprobe /usr/local/bin/
 
-WORKDIR /app
+COPY dist/bin/drop-radio-server /usr/local/bin/
 
-RUN mkdir input \
-    && mkdir output
+ENV INPUT_DIRECTORY=/usr/app/share/drop-radio-server/\
+    OUTPUT_DIRECTORY=/tmp/drop-radio-server/\
+    RTMP_URL=rtmp://localhost
+RUN mkdir -p ${INPUT_DIRECTORY} ${OUTPUT_DIRECTORY}
 
-COPY dist/main.js .
+EXPOSE 80
 
-ENV SERVER_HOST="0.0.0.0" 
-ENV SERVER_PORT=80 
-ENV NODE_ENV="production"
-ENV FILE_EXTENSION=mp3
-ENV INPUT_DIRECTORY=/app/input 
-ENV OUTPUT_DIRECTORY=/app/output
-ENV START=2001-09-11T08:46:40-04:00
-
-CMD [ "node", "main.js" ]
+CMD ["drop-radio-server"]

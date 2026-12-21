@@ -13,9 +13,19 @@ on:
         description: 'The path to the Docker build context'
         required: true
         type: string
+    outputs:
+      digest:
+        description: 'The OCI digest of the pushed image'
+        value: ${{ jobs.docker-build-push.outputs.digest }}
+      image_ref:
+        description: 'The fully qualified image reference that was pushed'
+        value: ${{ jobs.docker-build-push.outputs.image_ref }}
 
 jobs:
   docker-build-push:
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+      image_ref: ${{ steps.build.outputs.imageid }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -59,6 +69,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push ${{ inputs.app }} image to GHCR
+        id: build
         uses: docker/build-push-action@v6
         with:
           push: true

@@ -1,14 +1,49 @@
 name: "server"
 services:
+  proxy:
+    image: "traefik:3.8.3"
+    container_name: "traefik"
+    command:
+      - "--log.level=DEBUG"
+      - "--api.insecure=true"
+      - "--api.dashboard=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entryPoints.web.address=:80"
+    ports:
+      - "${PROXY_WEB_PORT}:80"
+      - "${PROXY_API_PORT}:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+
+  relay:
+    image: bluenviron/mediamtx:1.22.1
+    container_name: mediamtx
+    environment:
+      - MTX_RTSPTRANSPORTS=tcp
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml
+    depends_on:
+      - proxy
+    labels:
+      traefik.enable: true
+      traefik.http.routers.relay.rule: Host(`relay.localhost`)
+      traefik.http.routers.relay.entrypoints: web
+      traefik.http.services.relay.loadbalancer.server.port: 8888
   server:
     build: .
+    container_name: bun
     ports:
-      - "${SERVER_PORT}:80"
+      - ${SERVER_PORT}:80
+    environment:
+      - RTMP_URL=rtmp://relay:1935/live
+      - SERVER_HOST=0.0.0.0
     volumes:
-      - ../../${INPUT_DIRECTORY}:/app/input
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost/progress"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
+      - ../../${INPUT_DIRECTORY}:/usr/app/share/drop-radio-server/
+    depends_on:
+      - relay
+      - proxy
+    labels:
+      traefik.enable: true
+      traefik.http.routers.server.rule: Host(`api.localhost`)
+      traefik.http.routers.server.entrypoints: web

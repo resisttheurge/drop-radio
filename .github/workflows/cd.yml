@@ -1,0 +1,83 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  attestations: write
+  id-token: write
+
+jobs:
+  # Build and push images first, capturing digests for pinned deploys.
+  nx-build-docker-push:
+    strategy:
+      matrix:
+        app: [server]
+    uses: ./.github/workflows/docker-build-push.yml
+    with:
+      app: ${{ matrix.app }}
+      image: drop-radio-${{ matrix.app }}
+      context: apps/${{ matrix.app }}
+
+  # Map matrix build results to single values for the tofu deploy.
+  build-results:
+    needs: nx-build-docker-push
+    runs-on: ubuntu-latest
+    outputs:
+      server_digest: ${{ steps.map.outputs.server_digest }}
+    steps:
+      - id: map
+        env:
+          RESULTS: ${{ toJSON(needs.nx-build-docker-push.outputs) }}
+        run: |
+          server=$(echo "$RESULTS" | jq -r 'to_entries[] | select(.key | startswith("drop-radio-server-")) | .value.digest')
+          echo "server_digest=${server}" >> "$GITHUB_OUTPUT"
+
+  # Plan and apply infrastructure against the workspace matching the branch.
+  # The UI build bakes endpoints derived from deterministic per-env domains
+  # (see apps/infra/locals.tf), so no tofu outputs are needed at build time.
+  tofu-deploy:
+    needs: [build-results]
+    uses: ./.github/workflows/tofu-deploy.yml
+    with:
+      workspace: ${{ github.ref_name == 'main' && 'live' || github.ref_name == 'development' && 'preview' || 'default' }}
+      server_image_digest: ${{ needs.build-results.outputs.server_digest }}
+    secrets: inherit
+  
+  gcs-upload:
+    needs: [tofu-deploy]
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+      with:
+        fetch-tags: true
+
+    # Cache node_modules
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v2 
+
+    - run: bun install
+
+    - name: Build the UI application
+      run: bunx nx build ui -c=${{ github.ref_name == 'main' && 'prod' ||  github.ref_name == 'development' && 'test' || 'default'}}
+
+    - name: Authenticate to Google Cloud
+      uses: google-github-actions/auth@v3
+      with:
+        project_id: drop-radio
+        workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
+        service_account: ${{ vars.TOFU_SERVICE_ACCOUNT }}
+        
+    - id: 'upload-folder'
+      uses: 'google-github-actions/upload-cloud-storage@v4'
+      with:
+        path: '/apps/ui/dist'
+        destination: "${{ github.ref_name == 'main' && 'live' ||  github.ref_name == 'development' && 'preview' || 'dev'}}-site/live"
+  

@@ -1,13 +1,13 @@
 import { Arbitrary } from 'fast-check'
 import { it, fc } from '@fast-check/jest'
 
-import { HLSStreamError } from './HLSStreamError'
+import { FfmpegError } from './FfmpegError'
 
-describe('HLSStreamError', () => {
+describe('FfmpegError', () => {
   it.prop([arbHLSStreamError()])(
     'should create an instance with the correct name',
     (error) => {
-      expect(error.name).toBe('HLSStreamError')
+      expect(error.name).toBe('FfmpegError')
     }
   )
 
@@ -42,15 +42,15 @@ function arbHLSStreamError({
 }: {
   message?: Arbitrary<string>
   errorOptions?: Arbitrary<ErrorOptions | undefined>
-} = {}): Arbitrary<HLSStreamError> {
+} = {}): Arbitrary<FfmpegError> {
   return fc
     .tuple(message, errorOptions)
-    .map(([msg, options]) => new HLSStreamError(msg, options))
+    .map(([msg, options]) => new FfmpegError(msg, options))
 }
 
 function arbHLSStreamErrorWithMessage(
   message: Arbitrary<string> = fc.string()
-): Arbitrary<[string, HLSStreamError]> {
+): Arbitrary<[string, FfmpegError]> {
   return message.chain((msg) =>
     fc.tuple(fc.constant(msg), arbHLSStreamError({ message: fc.constant(msg) }))
   )
@@ -58,7 +58,7 @@ function arbHLSStreamErrorWithMessage(
 
 function arbHLSStreamErrorWithOptions(
   errorOptions: Arbitrary<ErrorOptions> = arbErrorOptions()
-): Arbitrary<[ErrorOptions, HLSStreamError]> {
+): Arbitrary<[ErrorOptions, FfmpegError]> {
   return errorOptions.chain((options) =>
     fc.tuple(
       fc.constant(options),
