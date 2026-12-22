@@ -108,6 +108,9 @@ jobs:
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v1
 
+      - name: Init Tofu
+        run: tofu init
+
       - name: Download plan
         uses: actions/download-artifact@v4
         with:
