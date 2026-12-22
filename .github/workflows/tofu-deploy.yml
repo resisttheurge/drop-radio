@@ -114,4 +114,4 @@ jobs:
           name: tfplan-${{ needs.resolve-workspace.outputs.workspace }}
 
       - name: tofu apply
-        run: tofu apply -input=false tfplan-${{ needs.resolve-workspace.outputs.workspace }}
+        run: tofu apply -input=false ${{ github.workspace }}/tfplan
