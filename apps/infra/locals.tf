@@ -21,15 +21,21 @@ locals {
 
   ui_dist_folder = "${path.module}/../ui/dist"
 
-  tlds      = [for tld in ["drop-radio.info", "dropradio.info", "drop-radio.org", "dropradio.org"] : "${local.env_domain_prefix}${tld}"]
+  tlds = ["drop-radio.info", "dropradio.info", "dropradio.org"]
+  dns_zones = [for tld in local.tlds : replace(tld, ".", "-")]
+
+  env_tlds  = [for tld in local.tlds : "${local.env_domain_prefix}${tld}"]
   canon_tld = "${local.env_domain_prefix}drop-radio.info"
 
-  stream_domains      = [for tld in local.tlds : "stream.${tld}"]
-  canon_stream_domain = "stream.${local.canon_tld}"
+  stream_domain_prefix = "stream."
+  stream_domains      = [for tld in local.env_tlds : "${local.stream_domain_prefix}${tld}"]
+  canon_stream_domain = "${local.stream_domain_prefix}${local.canon_tld}"
 
-  server_domains      = [for tld in local.tlds : "api.${tld}"]
-  canon_server_domain = "api.${local.canon_tld}"
+  server_domain_prefix = "api."
+  server_domains      = [for tld in local.env_tlds : "${local.server_domain_prefix}${tld}"]
+  canon_server_domain = "${local.server_domain_prefix}${local.canon_tld}"
 
-  ui_domains      = concat(local.tlds, [for tld in local.tlds : "ui.${tld}"])
+  ui_domain_prefix = "ui."
+  ui_domains      = concat(local.env_tlds, [for tld in local.env_tlds : "${local.ui_domain_prefix}${tld}"])
   canon_ui_domain = local.canon_tld
 }

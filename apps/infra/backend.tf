@@ -190,7 +190,7 @@ resource "google_cloud_run_v2_service" "backend" {
       image = var.server_image_digest != "" ? "us-central1-docker.pkg.dev/drop-radio/ghcr/resisttheurge/drop-radio-server@${var.server_image_digest}" : "us-central1-docker.pkg.dev/drop-radio/ghcr/resisttheurge/drop-radio-server:${var.server_image_tag}"
       name  = "api"
       env {
-        name = "RTMP_URL"
+        name  = "RTMP_URL"
         value = "rtmp://127.0.0.1:${local.stream_rtmp_port}"
       }
       volume_mounts {
@@ -247,4 +247,13 @@ resource "google_cloud_run_domain_mapping" "backend_mapping" {
   spec {
     route_name = google_cloud_run_v2_service.backend.name
   }
+}
+
+resource "google_dns_record_set" "backend_mapping" {
+  for_each     = toset(concat(local.stream_domains, local.server_domains))
+  managed_zone = join("-", reverse(slice(reverse(split(".", each.key)), 0, 2)))
+  name         = "${each.key}."
+  type         = "CNAME"
+  ttl          = 300
+  rrdatas      = ["ghs.googlehosted.com."]
 }

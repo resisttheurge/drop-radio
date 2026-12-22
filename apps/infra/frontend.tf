@@ -118,3 +118,12 @@ resource "google_cloud_run_domain_mapping" "frontend_mapping" {
     route_name = google_cloud_run_v2_service.frontend.name
   }
 }
+
+resource "google_dns_record_set" "frontend_mapping" {
+  for_each     = toset(local.ui_domains)
+  managed_zone = join("-", reverse(slice(reverse(split(".", each.key)), 0, 2)))
+  name         = "${each.key}."
+  type         = "CNAME"
+  ttl          = 300
+  rrdatas      = ["ghs.googlehosted.com."]
+}
