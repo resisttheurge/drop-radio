@@ -8,7 +8,6 @@ terraform {
   backend "gcs" {
     bucket                      = "drop-state"
     prefix                      = "tofu/state"
-    impersonate_service_account = "opentofu-runner@drop-radio.iam.gserviceaccount.com"
   }
 }
 
