@@ -109,7 +109,10 @@ jobs:
         uses: opentofu/setup-opentofu@v1
 
       - name: Init Tofu
-        run: tofu init
+        run: tofu init -input=false
+      
+      - name: Select workspace
+        run: tofu workspace select -or-create "${{ needs.resolve-workspace.outputs.workspace }}"
 
       - name: Download plan
         uses: actions/download-artifact@v4
