@@ -54,6 +54,9 @@ jobs:
 
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v1
+      
+      - name: Init Tofu
+        run: tofu init"
 
       - name: Select workspace
         run: tofu workspace select -or-create "${{ needs.resolve-workspace.outputs.workspace }}"
