@@ -36,12 +36,12 @@ provider "random" {
 }
 
 resource "random_id" "config" {
-  prefix = "-"
+  prefix      = "-"
   byte_length = 4
 }
 
 resource "google_storage_bucket" "config" {
-  name                        = "${local.env_prefix}drop-radio-config${random_id.config.b64_url}"
+  name                        = "${local.env_prefix}drop-radio-config${random_id.config.hex}"
   location                    = var.default_multiregion
   uniform_bucket_level_access = true
   hierarchical_namespace {

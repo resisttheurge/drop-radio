@@ -137,12 +137,12 @@ resource "google_storage_bucket_object" "cfg_backend_mediamtx" {
 }
 
 resource "random_id" "media" {
-  prefix = "-"
+  prefix      = "-"
   byte_length = 4
 }
 
 resource "google_storage_bucket" "stream_media" {
-  name                        = "${local.env_prefix}drop-radio-stream-media${random_id.media.b64_url}"
+  name                        = "${local.env_prefix}drop-radio-stream-media${random_id.media.hex}"
   location                    = var.default_multiregion
   uniform_bucket_level_access = true
   hierarchical_namespace {

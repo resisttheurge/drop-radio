@@ -36,7 +36,7 @@ resource "random_id" "site" {
 }
 
 resource "google_storage_bucket" "site" {
-  name                        = "${local.env_prefix}drop-radio-site${random_id.site.b64_url}"
+  name                        = "${local.env_prefix}drop-radio-site${random_id.site.hex}"
   location                    = var.default_multiregion
   uniform_bucket_level_access = true
   hierarchical_namespace {
