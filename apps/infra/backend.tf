@@ -184,7 +184,7 @@ resource "google_cloud_run_v2_service" "backend" {
       }
     }
     containers {
-      image = "mediamtx:${local.mediamtx_version}"
+      image = "bluenviron/mediamtx:${local.mediamtx_version}"
       name  = "stream"
       volume_mounts {
         name       = "mediamtx"
