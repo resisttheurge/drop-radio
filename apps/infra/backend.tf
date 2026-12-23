@@ -5,7 +5,7 @@ resource "google_storage_folder" "cfg_backend" {
 
 resource "google_storage_folder" "cfg_backend_traefik_static" {
   bucket = google_storage_bucket.config.name
-  name   = "${google_storage_folder.cfg_backend.name}traefik/static/"
+  name   = "${google_storage_folder.cfg_backend.name}traefik-static/"
 }
 
 resource "google_storage_bucket_object" "cfg_backend_traefik_static" {
@@ -30,7 +30,7 @@ resource "google_storage_bucket_object" "cfg_backend_traefik_static" {
 
 resource "google_storage_folder" "cfg_backend_traefik_dynamic" {
   bucket = google_storage_bucket.config.name
-  name   = "${google_storage_folder.cfg_backend.name}traefik/dynamic/"
+  name   = "${google_storage_folder.cfg_backend.name}traefik-dynamic/"
 }
 
 resource "google_storage_bucket_object" "cfg_backend_traefik_dynamic" {

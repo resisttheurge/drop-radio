@@ -68,7 +68,7 @@ resource "google_cloud_run_v2_service" "frontend" {
       image = "caddy:2-alpine"
       name  = "serve"
       ports {
-        container_port = 80
+        container_port = local.ui_web_port
       }
       volume_mounts {
         name       = "static-site"
