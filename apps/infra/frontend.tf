@@ -30,9 +30,18 @@ resource "google_storage_bucket_object" "cfg_frontend_caddy" {
     EOT
 }
 
+resource "random_id" "site" {
+  prefix      = "-"
+  byte_length = 4
+}
+
 resource "google_storage_bucket" "site" {
-  name     = "${local.env_prefix}site"
-  location = var.default_multiregion
+  name                        = "${local.env_prefix}drop-radio-site${random_id.site.b64_url}"
+  location                    = var.default_multiregion
+  uniform_bucket_level_access = true
+  hierarchical_namespace {
+    enabled = true
+  }
 }
 
 resource "google_storage_folder" "site_live" {
@@ -107,18 +116,6 @@ resource "google_cloud_run_v2_service" "frontend" {
   }
 }
 
-resource "google_cloud_run_domain_mapping" "frontend_mapping" {
-  for_each = toset(local.ui_domains)
-  name     = each.key
-  location = google_cloud_run_v2_service.frontend.location
-  metadata {
-    namespace = var.project_id
-  }
-  spec {
-    route_name = google_cloud_run_v2_service.frontend.name
-  }
-}
-
 resource "google_dns_record_set" "frontend_mapping" {
   for_each     = toset(local.ui_domains)
   managed_zone = join("-", reverse(slice(reverse(split(".", each.key)), 0, 2)))
@@ -127,3 +124,17 @@ resource "google_dns_record_set" "frontend_mapping" {
   ttl          = 300
   rrdatas      = ["ghs.googlehosted.com."]
 }
+
+resource "google_cloud_run_domain_mapping" "frontend_mapping" {
+  depends_on = [google_dns_record_set.frontend_mapping]
+  for_each   = toset(local.ui_domains)
+  name       = each.key
+  location   = google_cloud_run_v2_service.frontend.location
+  metadata {
+    namespace = var.project_id
+  }
+  spec {
+    route_name = google_cloud_run_v2_service.frontend.name
+  }
+}
+

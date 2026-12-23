@@ -4,10 +4,15 @@ terraform {
       source  = "hashicorp/google"
       version = "~> 8.12.0"
     }
+    random = {
+      source  = "opentofu/random"
+      version = "~> 3.9.1"
+    }
+
   }
   backend "gcs" {
-    bucket                      = "drop-state"
-    prefix                      = "tofu/state"
+    bucket = "drop-state"
+    prefix = "tofu/state"
   }
 }
 
@@ -26,9 +31,19 @@ provider "google" {
   }
 }
 
+provider "random" {
+
+}
+
+resource "random_id" "config" {
+  prefix = "-"
+  byte_length = 4
+}
+
 resource "google_storage_bucket" "config" {
-  name     = "${local.env_prefix}config"
-  location = var.default_multiregion
+  name                        = "${local.env_prefix}drop-radio-config${random_id.config.b64_url}"
+  location                    = var.default_multiregion
+  uniform_bucket_level_access = true
   hierarchical_namespace {
     enabled = true
   }

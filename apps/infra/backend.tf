@@ -136,9 +136,18 @@ resource "google_storage_bucket_object" "cfg_backend_mediamtx" {
   })
 }
 
+resource "random_id" "media" {
+  prefix = "-"
+  byte_length = 4
+}
+
 resource "google_storage_bucket" "stream_media" {
-  name     = "${local.env_prefix}stream-media"
-  location = var.default_multiregion
+  name                        = "${local.env_prefix}drop-radio-stream-media${random_id.media.b64_url}"
+  location                    = var.default_multiregion
+  uniform_bucket_level_access = true
+  hierarchical_namespace {
+    enabled = true
+  }
 }
 
 resource "google_storage_folder" "live_media" {
@@ -237,18 +246,6 @@ resource "google_cloud_run_v2_service" "backend" {
   }
 }
 
-resource "google_cloud_run_domain_mapping" "backend_mapping" {
-  for_each = toset(concat(local.stream_domains, local.server_domains))
-  name     = each.key
-  location = google_cloud_run_v2_service.backend.location
-  metadata {
-    namespace = var.project_id
-  }
-  spec {
-    route_name = google_cloud_run_v2_service.backend.name
-  }
-}
-
 resource "google_dns_record_set" "backend_mapping" {
   for_each     = toset(concat(local.stream_domains, local.server_domains))
   managed_zone = join("-", reverse(slice(reverse(split(".", each.key)), 0, 2)))
@@ -256,4 +253,17 @@ resource "google_dns_record_set" "backend_mapping" {
   type         = "CNAME"
   ttl          = 300
   rrdatas      = ["ghs.googlehosted.com."]
+}
+
+resource "google_cloud_run_domain_mapping" "backend_mapping" {
+  depends_on = [google_dns_record_set.backend_mapping]
+  for_each   = toset(concat(local.stream_domains, local.server_domains))
+  name       = each.key
+  location   = google_cloud_run_v2_service.backend.location
+  metadata {
+    namespace = var.project_id
+  }
+  spec {
+    route_name = google_cloud_run_v2_service.backend.name
+  }
 }
