@@ -156,10 +156,11 @@ resource "google_storage_folder" "live_media" {
 }
 
 resource "google_cloud_run_v2_service" "backend" {
-  name            = "${local.env_prefix}backend"
-  location        = var.default_region
-  ingress         = "INGRESS_TRAFFIC_ALL"
-  deletion_policy = local.is_live ? "PREVENT" : "DELETE"
+  name                = "${local.env_prefix}backend"
+  location            = var.default_region
+  ingress             = "INGRESS_TRAFFIC_ALL"
+  deletion_policy     = local.is_live ? "PREVENT" : "DELETE"
+  deletion_protection = local.is_live
   template {
     scaling {
       min_instance_count = local.is_live ? 1 : 0

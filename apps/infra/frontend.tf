@@ -56,10 +56,11 @@ resource "google_storage_bucket_iam_member" "runner_site_upload" {
 }
 
 resource "google_cloud_run_v2_service" "frontend" {
-  name            = "${local.env_prefix}frontend"
-  location        = var.default_region
-  ingress         = "INGRESS_TRAFFIC_ALL"
-  deletion_policy = local.is_live ? "PREVENT" : "DELETE"
+  name                = "${local.env_prefix}frontend"
+  location            = var.default_region
+  ingress             = "INGRESS_TRAFFIC_ALL"
+  deletion_policy     = local.is_live ? "PREVENT" : "DELETE"
+  deletion_protection = local.is_live
   template {
     scaling {
       min_instance_count = local.is_live ? 1 : 0
